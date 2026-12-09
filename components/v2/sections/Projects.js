@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 import { motion } from "framer-motion";
 import { FaGithub } from "react-icons/fa6";
 import { HiOutlineArrowUpRight } from "react-icons/hi2";
@@ -6,6 +5,7 @@ import Container from "@/components/v2/ui/Container";
 import GlassCard from "@/components/v2/ui/GlassCard";
 import SectionHeading from "@/components/v2/ui/SectionHeading";
 import RollText from "@/components/v2/ui/RollText";
+import LoadingImage from "@/components/v2/ui/LoadingImage";
 import { SOCIAL_LINKS } from "@/components/v2/lib/constants";
 import projects from "@/data/projects/projects";
 
@@ -26,11 +26,10 @@ const ProjectCard = ({ name, data, index, featured }) => {
     >
       <GlassCard className="flex h-full flex-col">
         <div className={`dot-grid relative overflow-hidden border-b border-lk-sep1 bg-lk-bg0 ${featured ? "aspect-[16/10]" : "aspect-[16/9]"}`}>
-          <img
+          <LoadingImage
             src={img}
             alt={`${name} preview`}
-            loading="lazy"
-            className="absolute inset-0 h-full w-full object-contain p-4 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            className="absolute inset-0 h-full w-full object-contain p-4 transition-[opacity,transform] duration-700 ease-out group-hover:scale-[1.03]"
           />
           {data.tag && (
             <span className="mono-caps absolute left-3 top-3 rounded border border-lk-sep2 bg-lk-bg0/80 px-2 py-1 text-xxs font-bold text-lk-fg2 backdrop-blur">

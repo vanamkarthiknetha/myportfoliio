@@ -30,9 +30,18 @@ const MDXLink = ({ href = "", children, ...rest }) => {
 // Markdown `![alt](src)` -> styled figure. `node` is injected by MDX; drop it.
 const MDXImg = ({ node, ...props }) => <BlogImage {...props} />;
 
+// Tables scroll sideways inside their own box on narrow screens (the page
+// itself never scrolls horizontally). `tabIndex` lets keyboard users scroll it.
+const MDXTable = ({ node, ...props }) => (
+  <div className="table-scroll" tabIndex={0} role="region" aria-label="Table, scrolls horizontally">
+    <table {...props} />
+  </div>
+);
+
 const mdxComponents = {
   a: MDXLink,
   img: MDXImg,
+  table: MDXTable,
   // `mermaid` fenced code blocks are rewritten to a <mermaid> element by a
   // rehype plugin (see getStaticProps) and rendered here as a diagram.
   mermaid: Mermaid,

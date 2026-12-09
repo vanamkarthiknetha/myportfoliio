@@ -290,14 +290,23 @@ body {
   @apply my-12 border-lk-sep1;
 }
 
+.blog-prose .table-scroll {
+  @apply my-7 overflow-x-auto rounded-lg border border-lk-sep1;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+/* At least 36rem wide, so columns stay readable; narrower screens scroll. */
 .blog-prose table {
-  @apply my-7 w-full border-collapse overflow-hidden rounded-lg border border-lk-sep1 text-sm;
+  @apply w-full min-w-[36rem] border-collapse text-sm;
+}
+.blog-prose .table-scroll > table {
+  @apply my-0;
 }
 .blog-prose thead {
   @apply bg-lk-bg1;
 }
 .blog-prose th {
-  @apply border-b border-lk-sep1 px-3.5 py-2.5 text-left font-mono text-xxs font-bold uppercase tracking-wider text-lk-fg3;
+  @apply whitespace-nowrap border-b border-lk-sep1 px-3.5 py-2.5 text-left font-mono text-xxs font-bold uppercase tracking-wider text-lk-fg3;
 }
 .blog-prose td {
   @apply border-t border-lk-sep1 px-3.5 py-2.5 align-top text-lk-fg1;

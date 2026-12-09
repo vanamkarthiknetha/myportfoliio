@@ -12,10 +12,13 @@ import { trackEvent } from "@/components/v2/lib/analytics";
 
 const MS_PER_WORD = 330; // ≈ 180 wpm at rate 1.05, used when no boundary events fire
 
-// The agent always speaks with a female English voice. Best first: Edge's
-// neural voices, Chrome's Google voice, then the OS voices on Windows, macOS
-// and Android. Known male voices are never used. If the browser has no female
-// voice at all, the agent answers in text only rather than in a male voice.
+// The agent speaks with a female English voice. Best first: Edge's neural
+// voices, Chrome's Google voice, then the OS voices on Windows and macOS.
+// Known male voices are never used. Android Chrome names voices by language
+// only ("English United States"), so when no named female voice exists we use
+// the device's default English voice (Android's default is female) as long as
+// its name isn't a known male one. Only if every English voice is male does
+// the agent fall back to text.
 const FEMALE = [
   /Microsoft (Aria|Jenny|Ava|Emma|Michelle|Sonia|Libby|Natasha|Clara|Neerja).*Natural/i,
   /^Google US English$/i,
@@ -39,7 +42,26 @@ const pickVoice = () => {
     const v = en.find((x) => re.test(x.name));
     if (v) return (chosenVoice = v);
   }
-  return (chosenVoice = null);
+  // No named female voice (Android): the default, then US English, then any.
+  const fallback =
+    en.find((v) => v.default) ??
+    en.find((v) => /^en[-_]US/i.test(v.lang) && v.localService) ??
+    en.find((v) => /^en[-_]US/i.test(v.lang)) ??
+    en[0];
+  return (chosenVoice = fallback ?? null);
+};
+
+// Phones only allow speech that starts inside a tap. Speaking a silent, empty
+// utterance during the tap unlocks speechSynthesis for the later answers.
+const primeSpeech = () => {
+  const synth = window.speechSynthesis;
+  if (!synth || typeof SpeechSynthesisUtterance === "undefined") return;
+  try {
+    const u = new SpeechSynthesisUtterance(" ");
+    u.volume = 0;
+    synth.speak(u);
+    synth.resume?.();
+  } catch {}
 };
 
 // Resolves once the browser has listed its voices (Chrome loads them async).
@@ -168,7 +190,6 @@ export default function useVoiceAgent() {
       let done = 0;
       // Safety net: some engines never fire `onend`.
       const guard = later(finish, total + 4000);
-      synth.cancel();
       parts.forEach((part) => {
         const u = new SpeechSynthesisUtterance(part);
         u.voice = voice;
@@ -191,15 +212,19 @@ export default function useVoiceAgent() {
       });
     };
 
-    synth.cancel();
+    // Android Chrome can drop an utterance queued right after cancel(), so
+    // only cancel when something is actually playing, then wait a beat.
+    const busy = synth.speaking || synth.pending;
+    if (busy) synth.cancel();
     voicesReady().then(() => {
       // A newer answer, an ended call or mute since we started: stay silent.
       if (token !== speakTokenRef.current || !activeRef.current) return;
       if (mutedRef.current) return textOnly();
       const voice = pickVoice();
-      // Never fall back to the system default voice (often male).
+      // No acceptable (non-male) English voice: text only.
       if (!voice) return textOnly();
-      sayAloud(voice);
+      if (busy) later(() => token === speakTokenRef.current && activeRef.current && sayAloud(voice), 80);
+      else sayAloud(voice);
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -208,6 +233,7 @@ export default function useVoiceAgent() {
       const q = question.trim();
       if (!q || !activeRef.current) return;
       window.speechSynthesis?.cancel();
+      primeSpeech(); // keeps speech unlocked when this runs from a tap
       clearTimers();
       speakTokenRef.current++;
       setTranscript((t) => t.map((e) => (e.role === "agent" ? { ...e, shown: e.text.split(/\s+/).length } : e)));
@@ -274,6 +300,7 @@ export default function useVoiceAgent() {
   const start = useCallback((firstQuestion) => {
     if (activeRef.current) return;
     activeRef.current = true;
+    primeSpeech(); // must run inside the tap, or phones block speech
     trackEvent("agent_start");
     setTranscript([]);
     setSeconds(0);

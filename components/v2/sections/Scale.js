@@ -33,8 +33,8 @@ const Meter = ({ label, delay }) => {
 
   const done = lit >= 6;
   return (
-    <div ref={ref} className="flex flex-col gap-1.5 rounded-md border border-lk-sep1 bg-lk-bg1 p-3">
-      <div className="flex gap-[5px] py-1 lg:gap-1">
+    <div ref={ref} className="flex min-w-0 flex-row items-center gap-3 rounded-md border border-lk-sep1 bg-lk-bg1 px-3 py-2.5 sm:flex-col sm:items-start sm:gap-1.5 sm:py-3">
+      <div className="flex flex-none gap-[5px] py-1 lg:gap-1">
         {Array.from({ length: 6 }, (_, i) => (
           <span
             key={i}
@@ -46,7 +46,7 @@ const Meter = ({ label, delay }) => {
           />
         ))}
       </div>
-      <div className={`mono-caps whitespace-nowrap text-xxs font-bold transition-colors duration-200 ${done ? "text-lk-fg0" : "text-lk-fg4"}`}>
+      <div className={`mono-caps min-w-0 text-xxs font-bold leading-snug transition-colors duration-200 ${done ? "text-lk-fg0" : "text-lk-fg4"}`}>
         {label} <span className={done ? "text-lk-accent" : "text-transparent"}>✓</span>
       </div>
     </div>
@@ -196,7 +196,7 @@ const Scale = () => (
               live phone lines, measured in millions of minutes.
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {SCALE_BADGES.map((b, i) => (
               <Meter key={b} label={b} delay={i * 450} />
             ))}

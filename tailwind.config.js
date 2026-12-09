@@ -87,11 +87,15 @@ module.exports = {
         "dash-flow": {
           to: { strokeDashoffset: "-24" },
         },
+        shimmer: {
+          to: { transform: "translateX(100%)" },
+        },
       },
       animation: {
         marquee: "marquee 60s linear infinite",
         "spin-slow": "spin-slow 24s linear infinite",
         "dash-flow": "dash-flow 0.9s linear infinite",
+        shimmer: "shimmer 1.6s ease-in-out infinite",
       },
       screens: {
         xs: "530px",

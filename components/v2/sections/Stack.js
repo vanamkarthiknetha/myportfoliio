@@ -120,24 +120,78 @@ const Check = ({ on }) => (
   </svg>
 );
 
+// Phones and tablets (below lg): the same layers stacked vertically, sized to
+// the screen. No auto-cycling here: a tap on a checklist item (or a layer)
+// highlights it, otherwise everything sits still at full brightness.
+const MOBILE_LAYERS = [
+  { group: "telephony", title: "Phone · Browser", sub: "PSTN and WebRTC callers" },
+  { group: "telephony", title: "SIP trunk", sub: "Twilio · Plivo · Jambonz · 382" },
+  { group: "realtime", title: "Voice agent", sub: "Pipecat · LiveKit", pipeline: true },
+  { group: "campaigns", title: "Campaigns", sub: "retries · up to 150 concurrent calls" },
+  { group: "product", title: "Dashboard, API, integrations", sub: "Next.js · FastAPI · Odoo · Salesforce" },
+  { group: "observe", title: "Observability", sub: "Grafana alerts · transcripts · call logs" },
+];
+
+const MobileDiagram = ({ active, onSelect }) => (
+  <ol className="dot-grid relative rounded-lg border border-lk-sep1 bg-lk-bg1/60 p-4">
+    {MOBILE_LAYERS.map((l, i) => {
+      const on = !active || active === l.group;
+      return (
+        <li key={l.title} className="relative">
+          {i > 0 && <span aria-hidden className="mx-auto block h-3 w-px bg-lk-sep2" />}
+          <button
+            type="button"
+            onClick={() => onSelect(active === l.group ? null : l.group)}
+            className={`w-full rounded-md border bg-lk-bg0 px-3 py-2.5 text-left transition-[border-color,opacity] duration-300 ${
+              active === l.group ? "border-lk-accent/70" : "border-lk-sep2"
+            } ${on ? "opacity-100" : "opacity-40"}`}
+          >
+            <span className="block text-sm font-semibold text-lk-fg0">{l.title}</span>
+            <span className="block font-mono text-xxs text-lk-fg3">{l.sub}</span>
+            {l.pipeline && (
+              <span className="mt-2 grid grid-cols-4 gap-1.5">
+                {PIPE.map((p) => (
+                  <span key={p.label} className={`rounded border py-1 text-center font-mono text-xxs font-bold uppercase ${p.cls}`}>
+                    {p.label}
+                  </span>
+                ))}
+              </span>
+            )}
+          </button>
+        </li>
+      );
+    })}
+  </ol>
+);
+
 const Stack = () => {
   const [hover, setHover] = useState(null);
   const [cycle, setCycle] = useState(0);
+  const [wide, setWide] = useState(false);
 
   useEffect(() => {
-    if (hover) return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const set = () => setWide(mq.matches);
+    set();
+    mq.addEventListener("change", set);
+    return () => mq.removeEventListener("change", set);
+  }, []);
+
+  // Auto-cycle only on wide screens, where the big diagram is visible.
+  useEffect(() => {
+    if (hover || !wide) return;
     const t = setInterval(() => setCycle((c) => (c + 1) % STACK_ITEMS.length), 2600);
     return () => clearInterval(t);
-  }, [hover]);
+  }, [hover, wide]);
 
-  const active = hover ?? STACK_ITEMS[cycle].id;
+  const active = hover ?? (wide ? STACK_ITEMS[cycle].id : null);
 
   return (
     <section id="stack" className="relative scroll-mt-20 overflow-hidden border-y border-lk-sep1 py-24 lg:py-36">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 xl:grid-cols-[minmax(0,28rem)_1fr]">
         <div>
           <SectionHeading eyebrow="Full stack" title="The complete stack for voice AI" highlight={["complete"]} />
-          <ul className="flex flex-col py-8 md:py-10" onMouseLeave={() => setHover(null)}>
+          <ul className="flex flex-col py-8 md:py-10" onMouseLeave={() => wide && setHover(null)}>
             {STACK_ITEMS.map((item, i) => {
               const on = active === item.id;
               return (
@@ -150,14 +204,14 @@ const Stack = () => {
                 >
                   <button
                     type="button"
-                    onMouseEnter={() => setHover(item.id)}
+                    onMouseEnter={() => wide && setHover(item.id)}
                     onFocus={() => setHover(item.id)}
-                    onClick={() => setHover(item.id)}
+                    onClick={() => setHover(!wide && hover === item.id ? null : item.id)}
                     className={`flex w-full gap-3 py-2 text-left text-sm transition-colors duration-300 ${
                       on ? "text-lk-fg0" : "text-lk-fg1"
                     }`}
                   >
-                    <Check on={on} />
+                    <Check on={on || !active} />
                     <span>{item.label}</span>
                   </button>
                 </motion.li>
@@ -179,6 +233,10 @@ const Stack = () => {
         >
           <Diagram active={active} />
         </motion.div>
+
+        <div className="lg:hidden">
+          <MobileDiagram active={active} onSelect={setHover} />
+        </div>
       </div>
     </section>
   );

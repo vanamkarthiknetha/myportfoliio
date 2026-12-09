@@ -248,6 +248,17 @@ const AgentConsole = ({ agent }) => {
 
 const Hero = () => {
   const agent = useVoiceAgent();
+  const consoleRef = useRef(null);
+
+  // On phones the console sits below the headline, so the left-hand
+  // "Talk to my agent" button also scrolls it into view. `scroll-mt-20` on
+  // the console keeps it clear of the fixed navbar.
+  const talk = () => {
+    agent.start();
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      consoleRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   return (
     <section id="home" className="relative overflow-x-clip pb-20 pt-28 sm:pt-32 lg:pb-28">
@@ -295,7 +306,7 @@ const Hero = () => {
                 <HiOutlineArrowRight className="btn-arrow" />
               </a>
             ) : (
-              <button type="button" onClick={() => agent.start()} className="btn-primary btn-lg group w-48">
+              <button type="button" onClick={talk} className="btn-primary btn-lg group w-48">
                 <HiPhone />
                 <RollText>Talk to my agent</RollText>
               </button>
@@ -311,10 +322,11 @@ const Hero = () => {
         </div>
 
         <motion.div
+          ref={consoleRef}
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.3, ease: [0.23, 1, 0.32, 1] }}
-          className="min-w-0"
+          className="min-w-0 scroll-mt-20"
         >
           <AgentConsole agent={agent} />
         </motion.div>

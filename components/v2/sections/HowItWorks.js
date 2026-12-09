@@ -13,7 +13,7 @@ import useContributions, { formatCompact } from "@/components/v2/lib/useContribu
 // `progress` runs 0 → 4 (one unit per step); below lg it advances on a timer.
 
 const STICKY_TOP = 80; // fixed navbar (64px) + breathing room
-const STEP_MS = 3400; // timer speed on small screens
+const TICK_MS = 850; // phones: one quarter-step per tick (3.4s per step)
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const LOG = [
@@ -129,7 +129,7 @@ const CallDiagram = ({ progress }) => {
       </div>
 
       {/* session log */}
-      <div className="flex min-h-[15rem] flex-1 flex-col overflow-hidden rounded-md border border-lk-sep1 bg-lk-bg0">
+      <div className="flex h-64 flex-col overflow-hidden rounded-md border border-lk-sep1 bg-lk-bg0 lg:h-auto lg:min-h-[15rem] lg:flex-1">
         <div className="flex items-center justify-between border-b border-lk-sep1 px-3 py-2">
           <span className="font-mono text-xxs font-bold uppercase tracking-wider text-lk-fg3">Session log</span>
           <span className="flex items-center gap-1.5 font-mono text-xxs text-lk-fg4">
@@ -169,7 +169,10 @@ const CallDiagram = ({ progress }) => {
   );
 };
 
-const Steps = ({ progress, onSelect }) => (
+// On phones every step shows its detail all the time (no open/close, so the
+// card never changes height); only colours change. On desktop the active
+// step expands, inside the fixed-height sticky card.
+const Steps = ({ progress, onSelect, desktop }) => (
   <ol className="flex w-full flex-col gap-4 lg:gap-5">
     {HOW_STEPS.map((s, i) => {
       const fill = clamp(progress - i, 0, 1);
@@ -192,8 +195,12 @@ const Steps = ({ progress, onSelect }) => (
               </span>
               {i < HOW_STEPS.length - 1 && (
                 <span
-                  className="absolute left-1/2 top-5 h-[calc(100%+4px)] w-[1.5px] origin-top -translate-x-1/2 translate-y-[3px] bg-lk-fg1 transition-transform duration-200 ease-out"
-                  style={{ transform: `translateX(-50%) translateY(3px) scaleY(${active || done ? fill : 0})` }}
+                  className="absolute left-1/2 top-5 h-[calc(100%+4px)] w-[1.5px] origin-top bg-lk-fg1 ease-linear"
+                  style={{
+                    transform: `translateX(-50%) translateY(3px) scaleY(${active || done ? fill : 0})`,
+                    // desktop follows the scroll directly; phones glide between ticks
+                    transition: `transform ${desktop ? 200 : TICK_MS}ms ${desktop ? "ease-out" : "linear"}`,
+                  }}
                 />
               )}
             </span>
@@ -205,18 +212,28 @@ const Steps = ({ progress, onSelect }) => (
               >
                 {s.title}
               </span>
-              <AnimatePresence initial={false}>
-                {active && (
-                  <motion.span
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    className="block overflow-hidden pl-1 text-xs leading-relaxed text-lk-fg3 lg:max-w-xs lg:text-sm"
-                  >
-                    <span className="block pt-1.5">{s.detail}</span>
-                  </motion.span>
-                )}
-              </AnimatePresence>
+              {desktop ? (
+                <AnimatePresence initial={false}>
+                  {active && (
+                    <motion.span
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      className="block max-w-xs overflow-hidden pl-1 text-sm leading-relaxed text-lk-fg3"
+                    >
+                      <span className="block pt-1.5">{s.detail}</span>
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              ) : (
+                <span
+                  className={`block pt-1.5 text-xs leading-relaxed transition-colors duration-300 ${
+                    active ? "text-lk-fg2" : "text-lk-fg4"
+                  }`}
+                >
+                  {s.detail}
+                </span>
+              )}
             </span>
           </button>
         </li>
@@ -267,23 +284,24 @@ const HowItWorks = () => {
     };
   }, [desktop]);
 
-  // Mobile: advance on a clock while the card is on screen.
+  // Phones: advance in quarter-step ticks while the card is on screen (a few
+  // renders a second, not 60). A tap on a step pauses auto-play briefly.
+  const pausedUntil = useRef(0);
   useEffect(() => {
     if (desktop) return;
-    let raf;
-    let last = performance.now();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let visible = false;
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.3 });
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.35 });
     if (card.current) io.observe(card.current);
-    const tick = (now) => {
-      raf = requestAnimationFrame(tick);
-      const dt = now - last;
-      last = now;
-      if (visible) setProgress((p) => (p + dt / STEP_MS) % 4);
-    };
-    raf = requestAnimationFrame(tick);
+    const t = setInterval(() => {
+      if (!visible || Date.now() < pausedUntil.current) return;
+      setProgress((p) => {
+        const next = Math.round((p + 0.25) * 4) / 4;
+        return next >= 4 ? 0 : next;
+      });
+    }, TICK_MS);
     return () => {
-      cancelAnimationFrame(raf);
+      clearInterval(t);
       io.disconnect();
     };
   }, [desktop]);
@@ -291,7 +309,8 @@ const HowItWorks = () => {
   const select = useCallback(
     (i) => {
       if (!desktop) {
-        setProgress(i + 0.02);
+        pausedUntil.current = Date.now() + 6000;
+        setProgress(i);
         return;
       }
       const t = track.current;
@@ -318,7 +337,7 @@ const HowItWorks = () => {
                 <div className="eyebrow">Voice pipeline</div>
                 <WordHeading text="How it works" highlight={["How"]} />
               </div>
-              <Steps progress={progress} onSelect={select} />
+              <Steps progress={progress} onSelect={select} desktop={desktop} />
               <div className="z-10 mt-auto flex flex-wrap gap-2">
                 <Link href="/blog/ai-voice-latency-sub-500ms" className="btn-secondary btn-sm">
                   <HiOutlineBookOpen className="text-sm" />
