@@ -11,7 +11,7 @@ import { INTEGRATIONS, SCALE_BADGES, SCALE_STATS } from "@/components/v2/lib/con
 
 const Meter = ({ label, delay }) => {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const inView = useInView(ref, { once: true, margin: "-60px 0px" });
   const [lit, setLit] = useState(0);
 
   useEffect(() => {
@@ -55,7 +55,7 @@ const Meter = ({ label, delay }) => {
 
 const CountUp = ({ to, decimals = 0, prefix = "", suffix = "" }) => {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const inView = useInView(ref, { once: true, margin: "-60px 0px" });
   const [v, setV] = useState(0);
   useEffect(() => {
     if (!inView) return;
