@@ -6,6 +6,7 @@ import SectionHeading from "@/components/v2/ui/SectionHeading";
 import exp from "@/data/about/exp";
 import edu from "@/data/about/edu";
 import { CGPA } from "@/components/v2/lib/constants";
+import { trackEvent } from "@/components/v2/lib/analytics";
 
 // LiveKit's "Built for every kind of agent" tabs, used for the career story:
 // one tab per role, a progress bar that auto-advances until you interact,
@@ -29,7 +30,6 @@ export const highlightMetrics = (text) =>
     )
   );
 
-const shortOrg = (org = "") => org.replace(/\s*\(.*\)\s*/, "");
 const year = (d = "") => (d.match(/\d{4}/g) || []).join(" – ");
 
 const ROLES = Object.entries(exp).map(([role, data]) => ({
@@ -40,7 +40,7 @@ const ROLES = Object.entries(exp).map(([role, data]) => ({
 }));
 
 const TABS = [
-  ...ROLES.map((r) => ({ key: r.key, label: shortOrg(r.org), sub: year(r.duration) })),
+  ...ROLES.map((r) => ({ key: r.key, label: r.org, sub: year(r.duration) })),
   { key: "education", label: "Education", sub: "2022 – 2026" },
 ];
 
@@ -132,7 +132,20 @@ const RolePanel = ({ role }) => (
         <h3 className="mt-3 font-display text-2xl font-light tracking-tight text-lk-fg0 lg:text-3xl">
           {role.role}
         </h3>
-        <p className="mt-1 text-base text-lk-accent">{role.org}</p>
+        {role.orgUrl ? (
+          <a
+            href={role.orgUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackEvent("experience_org_click", { org: role.org })}
+            className="group mt-1 inline-flex items-center gap-1 text-base text-lk-accent hover:underline"
+          >
+            {role.org}
+            <HiOutlineArrowUpRight className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </a>
+        ) : (
+          <p className="mt-1 text-base text-lk-accent">{role.org}</p>
+        )}
       </div>
       {role.summary && (
         <p className="text-base leading-relaxed text-lk-fg1">{highlightMetrics(role.summary)}</p>
@@ -243,7 +256,7 @@ const Experience = () => {
                   role="tab"
                   aria-selected={on}
                   onClick={() => choose(i)}
-                  className={`relative min-w-[9.5rem] flex-1 border-r border-lk-sep1 px-4 py-3.5 text-left transition-colors last:border-r-0 ${
+                  className={`relative min-w-[9.5rem] flex-none lg:flex-1 border-r border-lk-sep1 px-4 py-3.5 text-left transition-colors last:border-r-0 ${
                     on ? "bg-lk-bg2" : "hover:bg-lk-bg2/60"
                   }`}
                 >

@@ -1,6 +1,7 @@
 {
   "Software Engineer": {
     "org": "OmniDimension",
+    "orgUrl": "https://omnidim.io",
     "duration": "October, 2026 - December, 2026",
     "summary": "Voice AI platform with 150K+ users, handling 20M+ conversations a month",
     "sections": [
@@ -105,6 +106,7 @@
   },
   "Full Stack Engineer": {
     "org": "Attack Capital (YC W22)",
+    "orgUrl": "https://attack.capital",
     "duration": "September, 2025 - October, 2026",
     "points": [
       "Built and scaled the Voice AI platform behind 1M+ conversation minutes, supporting real-time AI phone agents across healthcare, recruiting, customer support, and business automation use cases.",
@@ -137,6 +139,7 @@
   },
   "Software Development Engineer Intern": {
     "org": "Docable",
+    "orgUrl": "https://wrriten.com",
     "duration": "June, 2025 - September, 2025",
     "points": [
       "Built a Notion-like editor using Tiptap.js with 15+ custom nodes (AI block, tabs, comments, expandable sections, media, mentions), improving documentation interactivity and reducing manual formatting effort.",
@@ -159,7 +162,7 @@
       "Figma"
     ],
     "type": "Remote",
-    "links": [{ "name": "Docable", "url": "https://docable.dev" }]
+    "links": [{ "name": "Docable", "url": "https://wrriten.com" }]
   },
   "App Development Intern": {
     "org": "Fluencer Digital",
