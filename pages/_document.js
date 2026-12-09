@@ -4,7 +4,10 @@ export default function Document() {
   return (
     <Html lang="en" className="dark">
       <Head>
-        <link rel="icon" type="image/svg+xml" href="/avatars/avatar.svg" />
+        {/* Waveform favicon. The PNG is a fallback for browsers without SVG favicons. */}
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
