@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460">
+  <rect width="1200" height="460" rx="16" fill="#1B1F23"/>
+
+  <text x="80" y="64" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="16" letter-spacing="4" fill="#8B95A1">[ EXAMPLE PLAN · CALLING HOURS 09:00–18:00 ]</text>
+
+  <!-- calling-hours bands, one per day -->
+  <g fill="#70B5F9" opacity="0.10">
+    <rect x="177.5" y="210" width="97.5" height="90"/>
+    <rect x="437.5" y="210" width="97.5" height="90"/>
+    <rect x="697.5" y="210" width="97.5" height="90"/>
+    <rect x="957.5" y="210" width="97.5" height="90"/>
+  </g>
+
+  <!-- day dividers and axis -->
+  <g stroke="#38434F" stroke-width="2">
+    <line x1="80" y1="300" x2="1120" y2="300"/>
+    <line x1="80" y1="290" x2="80" y2="310"/>
+    <line x1="340" y1="290" x2="340" y2="310"/>
+    <line x1="600" y1="290" x2="600" y2="310"/>
+    <line x1="860" y1="290" x2="860" y2="310"/>
+    <line x1="1120" y1="290" x2="1120" y2="310"/>
+  </g>
+  <g font-family="'Geist Mono', ui-monospace, monospace" font-size="16"
+     letter-spacing="3" fill="#8B95A1" text-anchor="middle">
+    <text x="210" y="340">MON</text>
+    <text x="470" y="340">TUE</text>
+    <text x="730" y="340">WED</text>
+    <text x="990" y="340">THU</text>
+  </g>
+
+  <!-- the 19:00 slot that falls outside calling hours, and the move -->
+  <path d="M286 292 C 310 215, 415 215, 434 290" fill="none"
+        stroke="#70B5F9" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M426 280 L 434 292 L 442 280" fill="none" stroke="#70B5F9" stroke-width="2"/>
+  <circle cx="286" cy="300" r="9" fill="#1B1F23" stroke="#8B95A1"
+          stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="286" y="385" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="15" fill="#8B95A1">19:00 is outside calling hours</text>
+  <line x1="286" y1="312" x2="286" y2="366" stroke="#38434F" stroke-width="1.5"/>
+
+  <!-- calls -->
+  <g fill="#70B5F9">
+    <circle cx="264" cy="300" r="10"/>
+    <circle cx="437.5" cy="300" r="10"/>
+    <circle cx="708" cy="300" r="10"/>
+    <circle cx="968" cy="300" r="10"/>
+  </g>
+
+  <!-- labels -->
+  <g font-family="'Geist', ui-sans-serif, system-ui, sans-serif" font-size="22" fill="#E7E9EA">
+    <text x="254" y="160" text-anchor="end">First call</text>
+    <text x="437.5" y="160" text-anchor="middle">Retry 1 · after 2 h</text>
+    <text x="708" y="160" text-anchor="middle">Retry 2</text>
+    <text x="968" y="160" text-anchor="middle">Retry 3</text>
+  </g>
+  <g font-family="'Geist Mono', ui-monospace, monospace" font-size="15" fill="#8B95A1">
+    <text x="254" y="186" text-anchor="end">Mon 17:00</text>
+    <text x="437.5" y="186" text-anchor="middle">moved to Tue 09:00</text>
+    <text x="708" y="186" text-anchor="middle">next day at 10:00</text>
+    <text x="968" y="186" text-anchor="middle">after 1 day</text>
+  </g>
+
+  <!-- legend -->
+  <rect x="80" y="412" width="22" height="14" fill="#70B5F9" opacity="0.25"/>
+  <text x="112" y="425" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="15" fill="#8B95A1">calling hours</text>
+</svg>

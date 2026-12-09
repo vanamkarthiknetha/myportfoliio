@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540">
+  <rect width="1200" height="540" rx="16" fill="#1B1F23"/>
+
+  <text x="80" y="64" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="16" letter-spacing="4" fill="#8B95A1">[ PEOPLE REACHED, ADDED UP BY ROUND ]</text>
+  <text x="1120" y="64" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="14" letter-spacing="2" fill="#8B95A1">ILLUSTRATIVE SHAPE · NOT REAL DATA</text>
+
+  <!-- recessive grid -->
+  <g stroke="#38434F" stroke-width="1" opacity="0.6">
+    <line x1="140" y1="130" x2="1120" y2="130" stroke-dasharray="3 6"/>
+    <line x1="140" y1="220" x2="1120" y2="220" stroke-dasharray="3 6"/>
+    <line x1="140" y1="310" x2="1120" y2="310" stroke-dasharray="3 6"/>
+  </g>
+  <!-- baseline -->
+  <line x1="140" y1="400" x2="1120" y2="400" stroke="#38434F" stroke-width="2"/>
+
+  <!-- y-axis label (no numbers: there is no real data behind this shape) -->
+  <text x="0" y="0" transform="translate(104 265) rotate(-90)" text-anchor="middle"
+        font-family="'Geist Mono', ui-monospace, monospace" font-size="15" fill="#8B95A1">people reached</text>
+
+  <!-- the line: big jump from the first call, smaller gains each retry -->
+  <path d="M220 270 L 520 200 L 820 165 L 1080 150" fill="none"
+        stroke="#70B5F9" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- area under the line, very faint -->
+  <path d="M220 270 L 520 200 L 820 165 L 1080 150 L 1080 400 L 220 400 Z"
+        fill="#70B5F9" opacity="0.06"/>
+
+  <!-- markers with a surface ring -->
+  <g fill="#70B5F9" stroke="#1B1F23" stroke-width="3">
+    <circle cx="220" cy="270" r="8"/>
+    <circle cx="520" cy="200" r="8"/>
+    <circle cx="820" cy="165" r="8"/>
+    <circle cx="1080" cy="150" r="8"/>
+  </g>
+
+  <!-- gain brackets: new people each round -->
+  <g stroke="#8B95A1" stroke-width="1.5">
+    <line x1="545" y1="270" x2="545" y2="204"/>
+    <line x1="539" y1="270" x2="551" y2="270"/>
+    <line x1="845" y1="200" x2="845" y2="169"/>
+    <line x1="839" y1="200" x2="851" y2="200"/>
+  </g>
+  <g stroke="#38434F" stroke-width="1.5" stroke-dasharray="4 4">
+    <line x1="232" y1="270" x2="545" y2="270"/>
+    <line x1="532" y1="200" x2="845" y2="200"/>
+  </g>
+  <g font-family="'Geist Mono', ui-monospace, monospace" font-size="15" fill="#8B95A1">
+    <text x="560" y="242">new people from retry 1</text>
+    <text x="860" y="190">new from retry 2</text>
+  </g>
+
+  <!-- direct labels -->
+  <g font-family="'Geist', ui-sans-serif, system-ui, sans-serif" font-size="19" fill="#E7E9EA">
+    <text x="220" y="252" text-anchor="middle">first call</text>
+    <text x="1080" y="128" text-anchor="end">is retry 3 worth it?</text>
+  </g>
+
+  <!-- x axis -->
+  <g font-family="'Geist Mono', ui-monospace, monospace" font-size="16" fill="#8B95A1" text-anchor="middle">
+    <text x="220" y="432">First call</text>
+    <text x="520" y="432">Retry 1</text>
+    <text x="820" y="432">Retry 2</text>
+    <text x="1080" y="432">Retry 3</text>
+  </g>
+
+  <text x="140" y="492" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="15" fill="#8B95A1">each point = everyone talked to so far; the step up = new people that round</text>
+</svg>

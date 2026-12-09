@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620">
+  <rect width="1200" height="620" rx="16" fill="#1B1F23"/>
+
+  <g font-family="'Geist Mono', ui-monospace, monospace" font-size="16"
+     letter-spacing="4" fill="#8B95A1">
+    <text x="80" y="80">[ BEFORE · ROWS BY ID ]</text>
+    <text x="640" y="80">[ AFTER · EXPLICIT ORDER ]</text>
+  </g>
+  <g font-family="'Geist Mono', ui-monospace, monospace" font-size="15" fill="#8B95A1">
+    <text x="80" y="122">dialled next ↓</text>
+    <text x="640" y="122">dialled next ↓</text>
+  </g>
+
+  <!-- BEFORE column -->
+  <g font-family="'Geist', ui-sans-serif, system-ui, sans-serif" font-size="20" fill="#E7E9EA">
+    <rect x="80" y="150" width="480" height="56" rx="8" fill="none" stroke="#38434F" stroke-width="2"/>
+    <text x="104" y="185">Fresh contact 1</text>
+    <rect x="80" y="218" width="480" height="56" rx="8" fill="none" stroke="#38434F" stroke-width="2"/>
+    <text x="104" y="253">Fresh contact 2</text>
+    <rect x="80" y="286" width="480" height="56" rx="8" fill="none" stroke="#38434F" stroke-width="2"/>
+    <text x="104" y="321">Fresh contact 3</text>
+    <rect x="80" y="354" width="480" height="56" rx="8" fill="none" stroke="#38434F"
+          stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="104" y="389" fill="#8B95A1">… 99,997 more fresh contacts</text>
+    <rect x="80" y="422" width="480" height="56" rx="8" fill="none" stroke="#70B5F9" stroke-width="2"/>
+    <text x="104" y="457">Retry 1 · due 1 h ago</text>
+    <rect x="80" y="490" width="480" height="56" rx="8" fill="none" stroke="#70B5F9" stroke-width="2"/>
+    <text x="104" y="525">Callback · due 18:00</text>
+  </g>
+  <g font-family="'Geist Mono', ui-monospace, monospace" font-size="15" fill="#8B95A1" text-anchor="end">
+    <text x="540" y="456">waits behind everyone</text>
+    <text x="540" y="524">waits behind everyone</text>
+  </g>
+
+  <!-- AFTER column -->
+  <g font-family="'Geist', ui-sans-serif, system-ui, sans-serif" font-size="20" fill="#E7E9EA">
+    <rect x="640" y="150" width="480" height="56" rx="8" fill="#70B5F9" fill-opacity="0.16"
+          stroke="#70B5F9" stroke-width="2"/>
+    <text x="664" y="185">Callback · due 18:00</text>
+    <rect x="640" y="218" width="480" height="56" rx="8" fill="#70B5F9" fill-opacity="0.08"
+          stroke="#70B5F9" stroke-width="2"/>
+    <text x="664" y="253">Retry 2 · due</text>
+    <rect x="640" y="286" width="480" height="56" rx="8" fill="#70B5F9" fill-opacity="0.08"
+          stroke="#70B5F9" stroke-width="2"/>
+    <text x="664" y="321">Retry 1 · due</text>
+    <rect x="640" y="354" width="480" height="56" rx="8" fill="none" stroke="#38434F" stroke-width="2"/>
+    <text x="664" y="389">Fresh contact 1</text>
+    <rect x="640" y="422" width="480" height="56" rx="8" fill="none" stroke="#38434F" stroke-width="2"/>
+    <text x="664" y="457">Fresh contact 2</text>
+    <rect x="640" y="490" width="480" height="56" rx="8" fill="none" stroke="#38434F"
+          stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="664" y="525" fill="#8B95A1">… the rest of the list</text>
+  </g>
+  <g font-family="'Geist Mono', ui-monospace, monospace" font-size="15" fill="#8B95A1" text-anchor="end">
+    <text x="1100" y="184">1 · callbacks</text>
+    <text x="1100" y="252">2 · retries, higher first</text>
+    <text x="1100" y="388">3 · fresh contacts</text>
+  </g>
+
+  <text x="80" y="586" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="15" fill="#8B95A1">only rows that are ready and due can be picked</text>
+</svg>

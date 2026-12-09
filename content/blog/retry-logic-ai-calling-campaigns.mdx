@@ -1,0 +1,292 @@
+---
+title: "Building retry logic for AI calling campaigns"
+date: "2026-12-09"
+summary: "Who gets called again, when, in what order, and how to stop: what I learned building retries for outbound voice AI campaigns."
+tags: ["voice-ai", "engineering", "architecture"]
+cover: "/blog/retry-logic-ai-calling-campaigns/cover.svg"
+draft: false
+---
+
+When an AI voice agent calls a list of thousands of people, most calls don't
+connect the first time. People are driving, in a meeting, or don't pick up
+unknown numbers. Some calls go to voicemail. On many lists, only a minority of
+people talk on the first try.
+
+Without retries, everyone else is lost. With bad retries, it's worse: calling
+someone six times in an hour feels like harassment, calling at 11 pm breaks
+trust, and calling back someone who already talked wastes money and annoys
+them.
+
+I built the retry system for outbound campaigns on a voice AI platform. It
+decides who gets called again, when, in what order, and what the business
+owner sees about it. This post covers the parts that turned out to be harder
+than "call the failed ones again".
+
+## The setup
+
+A **campaign** is a list of contacts, often 1,000 to 100,000 or more, that an
+AI agent calls many at a time. Every call ends with an **outcome**: talked, no
+answer, busy, failed, cancelled, voicemail, or picked up but nobody spoke.
+
+The people who run campaigns are operations teams, not engineers. They don't
+read help text, they change settings mid-campaign, and when they turn something
+off they expect everything to stop. I designed for that.
+
+```mermaid
+flowchart LR
+  A[Call ends] --> B{Outcome ticked<br/>in Retry on?}
+  B -- no --> D[Done]
+  B -- yes --> C{Retries left?}
+  C -- no --> D
+  C -- yes --> E[Wait for the next step]
+  E --> F[Fit into calling hours]
+  F --> G[Dial ahead of fresh contacts]
+  G --> A
+```
+
+## One delay isn't enough
+
+The old setting was one fixed gap: "retry 3 times, every 1 hour". Real teams
+want gaps that grow: soon, then tomorrow, then in a few days.
+
+I replaced the single gap with **retry steps**, a list of waits with one entry
+per retry, in minutes, hours or days. Later I added a time-of-day option
+("next day at 10:00"). Every scheduled retry is fitted into the campaign's
+calling hours, so a wait that would land at 2 am moves to the next allowed
+window. The dashboard and the public API share the same rules and validation.
+
+<BlogImage
+  src="/blog/retry-logic-ai-calling-campaigns/retry-steps.svg"
+  alt="Timeline over four days: a first call on Monday at 17:00, retry 1 two hours later moved from 19:00 to Tuesday 09:00 because it falls outside calling hours, retry 2 on Wednesday at 10:00 and retry 3 a day later."
+  caption="An example plan. A retry that would land outside calling hours moves to the next window."
+/>
+
+<Callout type="warning" title="A timezone trap">
+The time-of-day step used the account's timezone, but someone creating a "send
+now" campaign never saw a timezone picker. A tester in India, on an account set
+to Los Angeles, asked for "same day at 11:50" and got 01:20 the next day.
+Whenever a user types a clock time, show which timezone it means.
+</Callout>
+
+Once steps worked, two retry systems lived side by side: the old single
+schedule and the new steps. Every rule had to be written twice, which is how
+bugs creep in. So I made steps the only schedule. Each old setting maps exactly
+to steps ("3 retries, next day" becomes three "1 day" steps). The upgrade saves
+every old value to a backup first, works in batches, can run twice safely, and
+has a written rollback. Older clients that still send the old fields keep
+working, and they can never wipe a customer's steps.
+
+A migration isn't finished until you know how to undo it.
+
+## "Completed" doesn't mean someone talked
+
+Many calls count as completed but nobody actually talked. The person picked up
+and stayed silent, a phone menu answered, or the line dropped after a second.
+The old system saw "completed" and never tried again.
+
+I added a **No conversation** rule with four choices:
+
+- **Off**
+- **No customer reply**: retry if the person never said a word
+- **No customer reply, or a short call**: also retry calls of N seconds or
+  less, with N up to 2 minutes
+- **Let the model decide**: an AI judges from the call whether a real
+  conversation happened
+
+The check runs once the call's recording is final, with at least 2 minutes
+before the redial.
+
+There was a trap here too. The call-length field I first reached for stored
+only the seconds part of the duration, so 2 min 03 s was stored as 3.
+Comparing that to "10 seconds or less" would have marked long calls as short
+and called those people again. The total duration lived in a different field,
+and the rule and the analytics both read that one.
+
+## Let the owner choose what counts as "try again"
+
+The old screen had a separate, confusing option for no-conversation calls and
+no way to say "retry no-answers but not voicemails". I replaced it with one
+**Retry on** control: ticks for No answer, Busy, Failed, Cancelled and
+Voicemail, plus the No conversation row. The four common outcomes are on by
+default and voicemail is off. The same control appears in auto retry and
+manual retry.
+
+I didn't add helper text or info icons. If a control needs a paragraph to
+explain it, the control is wrong.
+
+## Why the 1-hour retry fired a week later
+
+This was the most interesting bug.
+
+A retry set for "1 hour later" fired only after every first-time contact on the
+list had been called. On a 100,000-contact campaign, that meant days.
+
+Each retry is stored as a new row in the call queue. The dialer picked the next
+calls without an explicit order, so the database returned rows by id. New rows
+have the highest ids, so every retry sat behind the entire original upload.
+Nothing was broken in the sense of an error. The order was just never stated.
+
+The obvious fix was to sort by due time, and it doesn't work. Fresh contacts
+are all due at upload time, which is earlier than any retry, so they would
+still win.
+
+What worked was making the order explicit, with higher retry attempts claimed
+first. Later, callbacks ("call me back at 6") hit the same problem in a
+different form, since a callback counts as attempt zero. The final order is:
+
+```text
+next calls to dial = rows that are ready and due, in this order:
+  1. due callbacks
+  2. due retries, higher attempts first
+  3. fresh contacts
+```
+
+<BlogImage
+  src="/blog/retry-logic-ai-calling-campaigns/dial-order.svg"
+  alt="Two queues side by side. Before: fresh contacts first, with a due retry and a due callback at the bottom behind 100,000 rows. After: the due callback first, then due retries, then fresh contacts."
+  caption="Rows by id put every retry behind the whole upload. The explicit order puts what's due first."
+/>
+
+### The cost of an order
+
+The new order made the dialer's "pick the next calls" query sort the whole
+queue. In a 100,000-contact load test, its median went from about 1.7 ms to
+26 ms, on a query that runs constantly.
+
+I added a partial index that covers exactly the rows the dialer can pick, in
+exactly the new order. With it, the query took about 1.3 ms median and 3.8 ms
+at p95. I also added a test that fails if a future change stops the query from
+using that index, and I checked the test by breaking the query on purpose.
+
+| Synthetic 100,000-contact test | Before | After |
+| ------------------------------ | ------ | ----- |
+| Due retries dialled in the test window | 0 of 539 | dialled about 2 minutes after due |
+| 3 retries an hour apart (simulation) | median about a week late | on time |
+| Claim query, median | 26 ms (sorted, no index) | 1.3 ms |
+
+Retries-first slows the first pass through the list a little. Total campaign
+time stays the same. That is a product decision, so I raised it with the
+product leads instead of deciding it alone.
+
+<Callout type="important" title="Order is a feature">
+"Which call next?" decided whether retries worked at all. A default order that
+nobody had written down quietly broke the feature.
+</Callout>
+
+## Off means off
+
+Owners turned Auto retry off and assumed everything stopped. Retries already
+scheduled stayed in the queue, invisible and stranded. The cancel button only
+appeared in one narrow case, so most owners had no way to clear them.
+
+Now, turning Auto retry off cancels waiting retries and due retries nobody has
+dialled yet. The button shows the count ("Cancel 12 scheduled retries"), and
+every cancel is written to the campaign history. A one-off cleanup cleared the
+retries that were already stranded. It recorded the old values, so it can be
+undone.
+
+Testing turned up a related bug before release. Cancelled retries had been left
+marked as ready to dial. After the dial-order change, a cancelled retry would
+have been dialled first.
+
+## Manual retry, with the count up front
+
+"Retry failed calls" used to be a button with no idea how many calls it would
+place. It dialled a contact once for every failed attempt, and sometimes
+re-dialled people a later attempt had already reached.
+
+Now it places one retry per contact, and none if that contact's latest attempt
+got through. Before the click, the dialog shows the exact number for each
+outcome ("Retry 70 calls"). It refuses the same cases the real retry refuses
+and says why. While it counts, the layout stays steady so the button doesn't
+jump.
+
+<BlogImage
+  src="/blog/retry-logic-ai-calling-campaigns/retry-controls.svg"
+  alt="Two panels. Left: Auto retry switched off, with a button reading Cancel 12 scheduled retries. Right: a Retry calls dialog with Retry on ticks for No answer, Busy, Failed and Cancelled, Voicemail unticked, and a button reading Retry 70 calls."
+  caption="A sketch of the two controls, not a screenshot. Both buttons say how many calls they affect."
+/>
+
+## Did retry 3 pay off?
+
+Owners could see total calls, but not whether the third retry was worth it. I
+built a per-attempt view for each campaign:
+
+- a curve of **new people reached** by the first call, retry 1, retry 2, and so on
+- a "Not talked to (yet)" bar, split by the closest outcome each person got:
+  pending, picked up, voicemail, no answer, busy, could not connect
+- a one-line summary like "1 new person every N calls"
+
+<BlogImage
+  src="/blog/retry-logic-ai-calling-campaigns/reach-curve.svg"
+  alt="Line chart of people reached, added up after the first call and each of three retries. The line rises most after retry 1 and flattens by retry 3. It shows the shape only, with no real numbers."
+  caption="The question the view answers. An illustrative shape, not data from a real campaign: the view shows how many new people each retry added, so you can see where it stops paying off."
+/>
+
+A few decisions shaped it:
+
+- **"Talked" means the call completed and the person said something.** "Picked
+  up but didn't talk" is its own group.
+- **I removed cost.** Calls that never connect cost almost nothing, so "cost
+  per new person" ended up measuring how long conversations ran, not how well
+  retries worked. It misled more than it helped.
+- **It has its own endpoint.** The campaign page's main analytics call is
+  polled constantly, and heavy work on a polled endpoint had taken down workers
+  before.
+
+The first version ran in seconds on my machine and in 7 to 71 seconds on a
+database of realistic size. An `EXISTS` check had turned into a full scan of
+the transcripts. Rewriting it as a `LIMIT 1` sub-select brought a synthetic
+campaign with 60,000 people and 163,000 calls down to about 1.5 seconds.
+
+## "AI, call me back" or "have your team call me"?
+
+The agent treated every "call me at 6" as a callback for itself, even when the
+person meant "have someone from your team call me". Leads got AI calls they
+never asked for.
+
+I added a check at the end of the conversation that decides who should make the
+next call. If it's the business's team, the AI doesn't redial. The lead shows as
+"Requested human callback" in campaign counts, call log exports, alerts and
+after-call actions like email and Slack, so a person follows up. AI callbacks
+show as "Requested AI callback".
+
+<BlogImage
+  src="/blog/retry-logic-ai-calling-campaigns/callbacks.svg"
+  alt="Flow: the lead says call me back at 6, an AI check reads the conversation, and the request goes either to Requested AI callback, dialled first when due, or to Requested human callback, where the AI doesn't redial and the team is alerted."
+  caption="A callback request goes to the agent or to the business's team."
+/>
+
+Stopping the wrong call was only half the fix. The business also had to see
+those leads, and that made it a product change, not just a bug fix.
+
+## How I worked
+
+- **Design for careless users.** Safe defaults, a number on every risky button,
+  and a clear message when input is impossible.
+- **Prove the test can fail.** Every fix had a test that was red first. Guard
+  tests, like "the dialer uses the index", were checked by breaking the code on
+  purpose.
+- **Measure on realistic data.** Two of my queries looked fine locally and were
+  slow at real size. Once, I decided no index was needed because the plan looked
+  the same, and my test database's layout had hidden the real cost.
+  Re-measuring on realistic data caught it.
+- **Deploy in order.** Build the index before shipping the code that needs it.
+  Ship the dashboard that stops reading a field before the backend stops
+  sending it.
+- **Make data fixes reversible.** Every cleanup records what it changed.
+- **Take customer-visible choices to product.** Which leads get called, which
+  statuses appear, and what goes into a webhook are business decisions.
+
+## What I'd tell someone building this
+
+Retries look like a loop. In practice, I had to decide:
+
+- when a retry happens: steps, calling hours and timezones
+- what counts as failed: outcomes, silent pickups and short calls
+- in what order calls go out: callbacks, then retries, then fresh contacts
+- what "stop" means
+- whether any of it worked: analytics that count new people, not calls
+
+Most of the work was making the system do what a careless, busy owner meant,
+and making sure the person on the other end of the phone was never surprised.

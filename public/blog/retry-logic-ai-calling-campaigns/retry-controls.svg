@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520">
+  <rect width="1200" height="520" rx="16" fill="#1B1F23"/>
+
+  <!-- left: auto retry off -->
+  <rect x="60" y="60" width="500" height="400" rx="12" fill="none" stroke="#38434F" stroke-width="2"/>
+  <text x="92" y="104" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="15" letter-spacing="4" fill="#8B95A1">[ SETTINGS ]</text>
+  <text x="92" y="156" font-family="'Geist', ui-sans-serif, system-ui, sans-serif"
+        font-size="26" fill="#E7E9EA">Auto retry</text>
+  <rect x="470" y="134" width="58" height="30" rx="15" fill="#38434F"/>
+  <circle cx="486" cy="149" r="11" fill="#8B95A1"/>
+  <text x="514" y="190" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="14" fill="#8B95A1">off</text>
+  <g font-family="'Geist', ui-sans-serif, system-ui, sans-serif" font-size="20" fill="#8B95A1">
+    <text x="92" y="236">Turning it off cancels the</text>
+    <text x="92" y="264">retries that are waiting.</text>
+  </g>
+  <rect x="92" y="320" width="436" height="60" rx="10" fill="none" stroke="#70B5F9" stroke-width="2"/>
+  <text x="310" y="358" text-anchor="middle" font-family="'Geist', ui-sans-serif, system-ui, sans-serif"
+        font-size="22" fill="#70B5F9">Cancel 12 scheduled retries</text>
+  <text x="92" y="424" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="15" fill="#8B95A1">every cancel goes in the campaign history</text>
+
+  <!-- right: manual retry dialog -->
+  <rect x="640" y="60" width="500" height="400" rx="12" fill="none" stroke="#38434F" stroke-width="2"/>
+  <text x="672" y="104" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="15" letter-spacing="4" fill="#8B95A1">[ MANUAL RETRY ]</text>
+  <text x="672" y="156" font-family="'Geist', ui-sans-serif, system-ui, sans-serif"
+        font-size="26" fill="#E7E9EA">Retry calls</text>
+  <text x="672" y="204" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="14" letter-spacing="3" fill="#8B95A1">RETRY ON</text>
+
+  <!-- ticked boxes -->
+  <g fill="#70B5F9">
+    <rect x="672" y="222" width="20" height="20" rx="4"/>
+    <rect x="672" y="258" width="20" height="20" rx="4"/>
+    <rect x="672" y="294" width="20" height="20" rx="4"/>
+    <rect x="900" y="222" width="20" height="20" rx="4"/>
+  </g>
+  <g fill="none" stroke="#1B1F23" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M677 232 l4 4 l7 -8"/>
+    <path d="M677 268 l4 4 l7 -8"/>
+    <path d="M677 304 l4 4 l7 -8"/>
+    <path d="M905 232 l4 4 l7 -8"/>
+  </g>
+  <rect x="900" y="258" width="20" height="20" rx="4" fill="none" stroke="#8B95A1" stroke-width="2"/>
+  <g font-family="'Geist', ui-sans-serif, system-ui, sans-serif" font-size="19" fill="#E7E9EA">
+    <text x="704" y="239">No answer</text>
+    <text x="704" y="275">Busy</text>
+    <text x="704" y="311">Failed</text>
+    <text x="932" y="239">Cancelled</text>
+    <text x="932" y="275" fill="#8B95A1">Voicemail</text>
+  </g>
+
+  <rect x="672" y="352" width="436" height="60" rx="10" fill="#70B5F9"/>
+  <text x="890" y="390" text-anchor="middle" font-family="'Geist', ui-sans-serif, system-ui, sans-serif"
+        font-size="22" font-weight="600" fill="#1B1F23">Retry 70 calls</text>
+  <text x="672" y="442" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="15" fill="#8B95A1">one call per contact, counted before the click</text>
+</svg>
