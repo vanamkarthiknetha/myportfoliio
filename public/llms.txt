@@ -35,10 +35,11 @@ This is Karthik Vanam's personal site and blog. The homepage has a demo voice ag
 
 ## Writing
 
-- [LiveKit vs Pipecat vs Vapi vs Retell: picking a voice stack](https://www.karthikvanam.me/blog/voice-agent-frameworks-compared/): The voice AI landscape splits into frameworks you build on and platforms you configure — here's how I'd choose between them.
-- [How I reduced AI voice latency to sub-500ms](https://www.karthikvanam.me/blog/ai-voice-latency-sub-500ms/): A case study in tuning a LiveKit Agents pipeline: the latency budget, turn detection, preemptive generation, and the benchmarks before and after.
-- [Ownership isn't assigned — it's taken](https://www.karthikvanam.me/blog/ownership-isnt-assigned-its-taken/): Nobody hands you ownership at a startup. I took it — by fixing unowned things loudly and staying with what I shipped.
-- [Hello, world — and how this blog works](https://www.karthikvanam.me/blog/hello-world/): A quick tour of the MDX blog powering this site: frontmatter, custom components, syntax-highlighted code, callouts, images, and diagrams.
+- [Building retry logic for AI calling campaigns](https://karthikvanam.vercel.app/blog/retry-logic-ai-calling-campaigns/): Who gets called again, when, in what order, and how to stop: what I learned building retries for outbound voice AI campaigns.
+- [LiveKit vs Pipecat vs Vapi vs Retell: picking a voice stack](https://karthikvanam.vercel.app/blog/voice-agent-frameworks-compared/): The voice AI landscape splits into frameworks you build on and platforms you configure — here's how I'd choose between them.
+- [How I reduced AI voice latency to sub-500ms](https://karthikvanam.vercel.app/blog/ai-voice-latency-sub-500ms/): A case study in tuning a LiveKit Agents pipeline: the latency budget, turn detection, preemptive generation, and the benchmarks before and after.
+- [Ownership isn't assigned — it's taken](https://karthikvanam.vercel.app/blog/ownership-isnt-assigned-its-taken/): Nobody hands you ownership at a startup. I took it — by fixing unowned things loudly and staying with what I shipped.
+- [Hello, world — and how this blog works](https://karthikvanam.vercel.app/blog/hello-world/): A quick tour of the MDX blog powering this site: frontmatter, custom components, syntax-highlighted code, callouts, images, and diagrams.
 
 ## Contact
 
@@ -49,5 +50,5 @@ This is Karthik Vanam's personal site and blog. The homepage has a demo voice ag
 
 ## Optional
 
-- [Homepage](https://www.karthikvanam.me/)
-- [All writing](https://www.karthikvanam.me/blog/)
+- [Homepage](https://karthikvanam.vercel.app/)
+- [All writing](https://karthikvanam.vercel.app/blog/)

@@ -12,7 +12,7 @@ const read = (p) => JSON.parse(fs.readFileSync(path.join(root, p), "utf8"));
 // Same rule as SITE_URL in components/v2/lib/constants.js. Ignore a localhost
 // value (from .env files) so the file always carries public URLs.
 const envUrl = process.env.NEXT_PUBLIC_SITE_URL;
-const SITE = (envUrl && !/localhost|127\.0\.0\.1/.test(envUrl) ? envUrl : "https://www.karthikvanam.me").replace(/\/$/, "");
+const SITE = (envUrl && !/localhost|127\.0\.0\.1/.test(envUrl) ? envUrl : "https://karthikvanam.vercel.app").replace(/\/$/, "");
 const RESUME =
   process.env.NEXT_PUBLIC_RESUME_URL ||
   "https://drive.google.com/file/d/1S0FyTWgqdB1L2wXoVhAwwiIYtLhPLPdA/view?usp=sharing";

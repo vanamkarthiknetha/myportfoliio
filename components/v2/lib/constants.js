@@ -5,7 +5,7 @@
 // Absolute site origin, used to build canonical and Open Graph URLs for blog
 // posts. Set NEXT_PUBLIC_SITE_URL in .env.local to override.
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://www.karthikvanam.me";
+  process.env.NEXT_PUBLIC_SITE_URL || "https://karthikvanam.vercel.app";
 
 // Resume link. Set NEXT_PUBLIC_RESUME_URL (.env.local locally, Vercel env vars
 // in production) to update it without a code change. The site is a static
