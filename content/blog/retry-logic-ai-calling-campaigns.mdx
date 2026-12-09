@@ -231,13 +231,13 @@ A few decisions shaped it:
   per new person" ended up measuring how long conversations ran, not how well
   retries worked. It misled more than it helped.
 - **It has its own endpoint.** The campaign page's main analytics call is
-  polled constantly, and heavy work on a polled endpoint had taken down workers
-  before.
+  polled constantly, so anything heavy there would slow down every open
+  campaign page.
 
-The first version ran in seconds on my machine and in 7 to 71 seconds on a
-database of realistic size. An `EXISTS` check had turned into a full scan of
-the transcripts. Rewriting it as a `LIMIT 1` sub-select brought a synthetic
-campaign with 60,000 people and 163,000 calls down to about 1.5 seconds.
+The first version was fast on my machine and slow on a database of realistic
+size. An `EXISTS` check had turned into a full scan of the transcripts.
+Rewriting it as a `LIMIT 1` sub-select brought a synthetic campaign with
+60,000 people and 163,000 calls down to about 1.5 seconds.
 
 ## "AI, call me back" or "have your team call me"?
 

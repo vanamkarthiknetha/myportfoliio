@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380">
+  <rect width="1200" height="380" rx="16" fill="#1B1F23"/>
+
+  <text x="40" y="64" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="16" letter-spacing="4" fill="#8B95A1">[ ONE RUN · NUMBERS IN, NUMBERS OUT ]</text>
+
+  <!-- arrows -->
+  <g stroke="#38434F" stroke-width="2">
+    <line x1="236" y1="190" x2="264" y2="190"/>
+    <line x1="464" y1="190" x2="492" y2="190"/>
+    <line x1="692" y1="190" x2="720" y2="190"/>
+    <line x1="920" y1="190" x2="948" y2="190"/>
+  </g>
+  <g fill="#38434F">
+    <path d="M258 184 L 266 190 L 258 196 Z"/>
+    <path d="M486 184 L 494 190 L 486 196 Z"/>
+    <path d="M714 184 L 722 190 L 714 196 Z"/>
+    <path d="M942 184 L 950 190 L 942 196 Z"/>
+  </g>
+
+  <!-- boxes -->
+  <g fill="none" stroke="#38434F" stroke-width="2">
+    <rect x="40" y="120" width="196" height="140" rx="10"/>
+    <rect x="268" y="120" width="196" height="140" rx="10"/>
+    <rect x="496" y="120" width="196" height="140" rx="10"/>
+    <rect x="724" y="120" width="196" height="140" rx="10"/>
+  </g>
+  <rect x="952" y="120" width="196" height="140" rx="10" fill="#70B5F9" fill-opacity="0.08"
+        stroke="#70B5F9" stroke-width="2"/>
+
+  <g font-family="'Geist Mono', ui-monospace, monospace" font-size="14" fill="#70B5F9">
+    <text x="60" y="152">01</text>
+    <text x="288" y="152">02</text>
+    <text x="516" y="152">03</text>
+    <text x="744" y="152">04</text>
+    <text x="972" y="152">05</text>
+  </g>
+  <g font-family="'Geist', ui-sans-serif, system-ui, sans-serif" font-size="19" fill="#E7E9EA">
+    <text x="60" y="186">What's owed?</text>
+    <text x="288" y="186">What's free?</text>
+    <text x="516" y="186">Fair share</text>
+    <text x="744" y="186">Take the smaller</text>
+    <text x="972" y="186">Cap by the ramp</text>
+  </g>
+  <g font-family="'Geist Mono', ui-monospace, monospace" font-size="13" fill="#8B95A1">
+    <text x="60" y="216">others' unused lines</text>
+    <text x="60" y="236">with contacts ready</text>
+    <text x="288" y="216">limit − running</text>
+    <text x="288" y="236">− owed − kept free</text>
+    <text x="516" y="216">split by each</text>
+    <text x="516" y="236">campaign's own number</text>
+    <text x="744" y="216">fair share</text>
+    <text x="744" y="236">or free right now</text>
+    <text x="972" y="216">climb one step</text>
+    <text x="972" y="236">per interval</text>
+  </g>
+
+  <text x="40" y="320" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="15" fill="#8B95A1">answer is 0 → name the reason, wake the campaigns that are owed lines</text>
+</svg>

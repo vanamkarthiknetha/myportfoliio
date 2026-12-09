@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540">
+  <rect width="1200" height="540" rx="16" fill="#1B1F23"/>
+
+  <text x="40" y="64" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="16" letter-spacing="4" fill="#8B95A1">[ 100-LINE ACCOUNT · TWO RUNS AT ONCE ]</text>
+
+  <!-- lanes -->
+  <g stroke="#38434F" stroke-width="2">
+    <line x1="150" y1="170" x2="960" y2="170"/>
+    <line x1="150" y1="290" x2="960" y2="290"/>
+  </g>
+  <g font-family="'Geist Mono', ui-monospace, monospace" font-size="15" fill="#8B95A1">
+    <text x="40" y="175">Run 1</text>
+    <text x="40" y="295">Run 2</text>
+  </g>
+  <text x="150" y="364" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="14" fill="#8B95A1">time →</text>
+
+  <!-- snapshots -->
+  <g fill="#1B1F23" stroke="#38434F" stroke-width="2">
+    <rect x="170" y="135" width="200" height="70" rx="8"/>
+    <rect x="170" y="255" width="200" height="70" rx="8"/>
+  </g>
+  <!-- run 1 takes lock -->
+  <rect x="410" y="135" width="220" height="70" rx="8" fill="#1B1F23" stroke="#70B5F9" stroke-width="2"/>
+  <!-- run 2 takes lock with stale view -->
+  <rect x="670" y="255" width="260" height="70" rx="8" fill="#1B1F23" stroke="#F5B14C" stroke-width="2"/>
+
+  <g font-family="'Geist', ui-sans-serif, system-ui, sans-serif" font-size="18" fill="#E7E9EA">
+    <text x="190" y="166">snapshot</text>
+    <text x="190" y="286">snapshot</text>
+    <text x="430" y="166">gets the lock</text>
+    <text x="690" y="286">gets the lock next</text>
+  </g>
+  <g font-family="'Geist Mono', ui-monospace, monospace" font-size="14" fill="#8B95A1">
+    <text x="190" y="190">sees 30 free</text>
+    <text x="190" y="310">sees 30 free</text>
+    <text x="430" y="190">starts 30 calls</text>
+    <text x="690" y="310">old view: 30 free → starts 30</text>
+  </g>
+
+  <!-- result -->
+  <rect x="980" y="135" width="180" height="190" rx="10" fill="#F5B14C" fill-opacity="0.08"
+        stroke="#F5B14C" stroke-width="2"/>
+  <text x="1070" y="232" text-anchor="middle" font-family="'Geist', ui-sans-serif, system-ui, sans-serif"
+        font-size="52" font-weight="600" fill="#E7E9EA">130</text>
+  <text x="1070" y="268" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="15" fill="#8B95A1">of 100 lines</text>
+
+  <!-- fix -->
+  <rect x="40" y="400" width="1120" height="96" rx="10" fill="#70B5F9" fill-opacity="0.08"
+        stroke="#70B5F9" stroke-width="2"/>
+  <text x="68" y="440" font-family="'Geist', ui-sans-serif, system-ui, sans-serif"
+        font-size="20" fill="#E7E9EA">Fix: after taking the lock, count live calls again on a fresh connection.</text>
+  <text x="68" y="472" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="15" fill="#8B95A1">read fails or looks wrong → start no extra calls · never fall back to the old snapshot</text>
+</svg>

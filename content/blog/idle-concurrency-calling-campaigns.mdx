@@ -1,0 +1,258 @@
+---
+title: "85 idle phone lines: letting a campaign borrow capacity fairly"
+date: "2026-12-09"
+summary: "How I let an outbound calling campaign use an account's idle call capacity without taking lines another campaign or an incoming call needs, and without hanging up on anyone."
+tags: ["voice-ai", "engineering", "architecture", "concurrency"]
+cover: "/blog/idle-concurrency-calling-campaigns/cover.svg"
+draft: false
+---
+
+An account on a voice AI platform pays for a number of calls it can run at the
+same moment, its **concurrency limit**. Think of it as the number of phone
+lines in an office. Each outbound campaign gets its own share of those lines,
+called **Concurrent Calls**.
+
+Take an example. An account with a limit of 150 runs
+three campaigns, set to 5, 50 and 10. Campaign B reaches its 50 and still has
+thousands of contacts to call. Meanwhile, 85 lines sit idle. The customer pays
+for 150 and gets 65.
+
+<BlogImage
+  src="/blog/idle-concurrency-calling-campaigns/lines.svg"
+  alt="A bar of 150 phone lines: campaign A uses 5, campaign B uses 50, campaign C uses 10, and 85 lines are idle while campaign B still has thousands of contacts to call."
+  caption="An account limit of 150, with 85 lines idle and a campaign that could use them."
+/>
+
+I built the rule that lets a campaign use that idle capacity and give it back
+the moment someone else needs it, without hanging up on anyone. This post
+covers the rule, the options I turned down, and the bugs that were more
+interesting than the rule.
+
+## Why "just use the idle lines" breaks things
+
+The obvious fix is to let B take the 85 lines. That breaks three things.
+
+1. **Other campaigns.** When A or C need their lines back, B must not be
+   holding them.
+2. **Incoming calls.** An incoming call can't be refused, because it's already
+   connected by the time our system hears about it. If campaigns fill every
+   line, incoming calls push the account over its limit.
+3. **The person on the call.** Giving lines back by hanging up a live call
+   burns a lead in the middle of a conversation.
+
+So the feature came with four promises:
+
+- **Others first.** A campaign with unused lines of its own and contacts ready
+  to call gets them before anyone borrows.
+- **Room for other calls.** Some lines always stay free for incoming, single,
+  API and web calls.
+- **Never hang up.** Borrowed capacity goes back by not starting new calls,
+  never by cutting live ones.
+- **Off means exactly the old behaviour.** The feature shipped behind a switch,
+  off by default. With it off, the code takes exactly the path it took before.
+
+## The rule is one pure function
+
+A **coordinator** decides, many times a minute, how many new calls each
+campaign may start. Every time a call ends, it runs again for that campaign.
+
+For a campaign that uses idle concurrency, the whole decision is one pure
+function: numbers in, numbers out, no database and no clock. That made it
+possible to test it on thousands of made-up situations.
+
+<BlogImage
+  src="/blog/idle-concurrency-calling-campaigns/rule.svg"
+  alt="Five steps from left to right: work out what other campaigns are owed, work out what is free, split the idle pool fairly, take the smaller of fair share and free, then cap by the ramp."
+  caption="One run of the rule for a campaign that uses idle concurrency."
+/>
+
+```text
+owed (each other running campaign)
+  = min(its unused own lines, contacts it has ready now)
+    0 if it is paused, 0 if it has nobody left to call
+
+free  = account limit − calls running − everything owed − lines kept free
+extra = min(my fair share of the idle pool, free)
+then  = cap extra by the ramp
+```
+
+A few details matter:
+
+- **A campaign with nobody left to call is owed nothing.** Its idle lines can
+  be used, which is the whole point.
+- **Several borrowers share fairly.** They split the idle pool in proportion
+  to their own Concurrent Calls numbers, so a campaign set to 20 gets about
+  twice the share of one set to 10. The split hands out one line at a time to
+  the campaign with the fewest extra calls per own line, using a small
+  priority queue. A share one campaign can't use flows to the others.
+- **The rule says why not.** When the answer is 0, it names the reason:
+  account full, lines kept for other calls, owed to others, or fair share used
+  up. It also lists the owed campaigns to wake up, so they start calling at
+  once. Every decision is logged with that reason, so support can explain why
+  a campaign did or didn't go faster.
+- **Extra calls ramp.** They climb one step per interval, the same pace the
+  platform already uses when any campaign starts. That way, 50 campaigns
+  turning this on together don't flood the phone carriers.
+
+"Keep free for other calls" is a setting the owner controls. By default it's
+automatic: 5% of the limit, and at least 1 line.
+
+## Giving lines back without hanging up
+
+When an owed campaign comes back, because its calling hours started or
+someone resumed it, the borrowing campaign simply stops starting new extra
+calls. As its calls end naturally, the freed lines go to the returning
+campaign.
+
+<BlogImage
+  src="/blog/idle-concurrency-calling-campaigns/give-back.svg"
+  alt="Two moments in a test-environment run. At the start, the borrowing campaign has 19 calls and a normal campaign that just started has 0. Twenty seconds later, the borrowing campaign has 14 and the normal campaign has its full 5. No call was hung up."
+  caption="From a run on the test environment, with real calls to dummy numbers."
+/>
+
+The cost of not hanging up is small. A returning campaign waits at most one
+call length, usually 1 to 3 minutes. In the test above it got its full 5 calls
+in 20 seconds.
+
+## Options I turned down
+
+| Option | Why not |
+| ------ | ------- |
+| Only use lines no campaign has claimed (limit minus everyone's Concurrent Calls) | Simple, and nobody ever waits. But an account whose numbers already add up to its limit gets nothing, and that's exactly the case customers asked about. |
+| Hang up extra calls to give lines back | Instant, but it cuts a lead off mid-sentence. |
+| An account-wide cap on new extra calls per step | Not needed yet, because each campaign already ramps. Worth revisiting if the carriers start rejecting more calls. |
+| A timer per borrowing campaign | Not needed. Every ended call already re-runs that campaign's coordinator, so the check happens on its own. |
+
+## The bugs
+
+The rule took days. The bugs around it were the interesting part.
+
+### The feature that almost never fired
+
+My first version only checked for extra calls when a campaign sat at exactly
+its own number.
+
+The coordinator wakes a campaign when one of its calls ends. That leaves it at
+its number minus one, never exactly at it. So the check almost never ran.
+
+The fix was to do both in the same run: refill the campaign's own gap first,
+then add extra calls on top. The lesson was to think about *when* code runs,
+not just *what* it computes.
+
+### 130 calls on a 100-line account
+
+In a simulation, two borrowing campaigns together put a 100-line account at
+130 calls.
+
+Each coordinator run reads the database from a snapshot taken when its
+transaction started. That snapshot can be older than the moment the run gets
+the account lock. Two runs each saw "30 free" in stale data, and both took
+them.
+
+<BlogImage
+  src="/blog/idle-concurrency-calling-campaigns/stale-snapshot.svg"
+  alt="Two coordinator runs over time. Both take a snapshot showing 30 free lines. Run 1 gets the lock and starts 30 calls. Run 2 gets the lock next, still sees 30 free in its old snapshot, and starts 30 more, so the account reaches 130 of 100. The fix: after taking the lock, count live calls again on a fresh connection."
+  caption="A lock doesn't refresh what your transaction already sees."
+/>
+
+The fix: once the lock is held, count the account's live calls again on a
+fresh connection. If that read fails or looks wrong, start **no** extra calls,
+and never fall back to the old snapshot. The fresh read also has short
+timeouts, so it can't get stuck waiting on the database.
+
+<Callout type="important" title="Read again after you lock">
+Under snapshot isolation, taking a lock doesn't update the data your
+transaction already sees. Stale snapshots stay silent until two jobs agree on
+the same free line.
+</Callout>
+
+### A wake-up storm
+
+Every ended extra call woke *every* owed campaign. A single busy account could
+flood the coordinator with wake-ups, most of which had nothing to do.
+
+Now it wakes at most as many owed campaigns as there are free lines, starting
+with those that have no calls running. Waking everyone who might care is a
+load test you didn't plan.
+
+### The 17-minute climb
+
+When an owed campaign came back for a moment, the borrowing campaign's extra
+calls dropped to 0, and the ramp started again from 0. At 5 a minute, getting
+back to 85 took about 17 minutes.
+
+<BlogImage
+  src="/blog/idle-concurrency-calling-campaigns/ramp.svg"
+  alt="Line chart of extra calls over 18 minutes after a short drop to zero. Before the fix, the line climbs at 5 a minute and reaches 85 after about 17 minutes. After the fix, it refills to 85 straight away."
+  caption="Climbing back to 85 extra calls after a short drop to 0, at a ramp of 5 a minute."
+/>
+
+Now the campaign remembers the highest level it reached in this run and
+refills to it right away. Only growth above that level is paced. The climb
+restarts from 0 only after more than two ramp intervals with no extra calls
+running.
+
+### Calls still draining after a change
+
+Right after the owner turns the feature off or lowers "Up to", the campaign
+still has extra calls running. Counting those lines as idle would hand them
+out twice. Now, calls still running above what a campaign may run hold their
+lines in the count until they end.
+
+## How I tested it
+
+- **Test first, and prove the tests can fail.** Every rule had a test that was
+  red before the fix. I also broke the code on purpose and checked that a test
+  caught each break.
+- **Simulation through the real coordinator.** 4 accounts and 99 campaigns,
+  with 6 promises checked after every step, such as "never over the limit" and
+  "owed campaigns are served first". The result was 0 violations. Accounts used
+  94 to 99% of their lines, and no owed campaign waited more than 60 seconds.
+  With the switch off, there were 0 extra calls.
+- **Real parallel load.** Separate database connections running at the same
+  time: 24 coordinator jobs, 5 accounts, about 123 campaigns and about 120,000
+  calls. The result was 0 deadlocks and 0 moments over any account's limit.
+- **Real calls on the test environment**, to dummy numbers. Extra calls
+  climbed from 8 to 13 to 18 and stayed within the limit. Two borrowing
+  campaigns set to different numbers split the idle pool about 2:1, as
+  designed.
+- **Three review passes**, plus a fresh-eyes review of the fixes. Each finding
+  was fixed with a test.
+
+## Naming took longer than the backend
+
+I tried "spare slots", "free calls", "borrowed", "extra" and "own calls".
+Customers misread all of them. The final words are:
+
+- **Use idle concurrency**: the switch on a campaign
+- **Up to N when other campaigns are idle**: an optional ceiling. Left empty,
+  the campaign can go up to the account limit.
+- **Keep free for other calls**: lines held back for everything outside
+  campaigns. It started as "keep for incoming", which was wrong, because it
+  protects single, API and web calls too.
+
+The campaign page shows it as one line of text, such as "22 calling now: 10
+within Concurrent Calls and 12 using idle concurrency", and one bar with both
+parts. I first tried custom +/− steppers and new cards. The final design uses
+the same input fields as the create page and puts concurrency in the existing
+campaign Settings popup.
+
+It's also safe to use carelessly. Turning it on is refused, with the reason,
+where it can't work. Turning it off always works. A saved value above an
+account limit that was lowered later simply shows as the limit.
+
+## What I took from it
+
+- **Put fairness rules in a pure function.** It's the only way to test them on
+  thousands of situations quickly.
+- **Read again after you lock.**
+- **Every wake-up has a cost.**
+- **Give back gracefully.** If a person is on the other end, "stop starting new
+  calls" beats "hang up".
+- **Ship behind a switch.** Off by default made it safe to merge early and
+  test on real calls.
+- **Naming is design.**
+
+If you're curious about the other half of campaign scheduling, I wrote about
+[building retry logic for AI calling campaigns](/blog/retry-logic-ai-calling-campaigns)
+too.

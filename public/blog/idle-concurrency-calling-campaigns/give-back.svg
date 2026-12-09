@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420">
+  <rect width="1200" height="420" rx="16" fill="#1B1F23"/>
+
+  <!-- panels -->
+  <rect x="40" y="40" width="540" height="300" rx="12" fill="none" stroke="#38434F" stroke-width="2"/>
+  <rect x="620" y="40" width="540" height="300" rx="12" fill="none" stroke="#38434F" stroke-width="2"/>
+  <g font-family="'Geist Mono', ui-monospace, monospace" font-size="15" letter-spacing="4" fill="#8B95A1">
+    <text x="72" y="84">[ START ]</text>
+    <text x="652" y="84">[ 20 SECONDS LATER ]</text>
+  </g>
+
+  <g font-family="'Geist', ui-sans-serif, system-ui, sans-serif" font-size="19" fill="#E7E9EA">
+    <text x="72" y="140">Campaign using idle concurrency</text>
+    <text x="72" y="240">Campaign that just started</text>
+    <text x="652" y="140">Campaign using idle concurrency</text>
+    <text x="652" y="240">Campaign that just started</text>
+  </g>
+
+  <!-- left: 19 calls / 0 calls -->
+  <g fill="#F5B14C">
+    <circle cx="80" cy="176" r="7"/><circle cx="100" cy="176" r="7"/><circle cx="120" cy="176" r="7"/>
+    <circle cx="140" cy="176" r="7"/><circle cx="160" cy="176" r="7"/><circle cx="180" cy="176" r="7"/>
+    <circle cx="200" cy="176" r="7"/><circle cx="220" cy="176" r="7"/><circle cx="240" cy="176" r="7"/>
+    <circle cx="260" cy="176" r="7"/><circle cx="280" cy="176" r="7"/><circle cx="300" cy="176" r="7"/>
+    <circle cx="320" cy="176" r="7"/><circle cx="340" cy="176" r="7"/><circle cx="360" cy="176" r="7"/>
+    <circle cx="380" cy="176" r="7"/><circle cx="400" cy="176" r="7"/><circle cx="420" cy="176" r="7"/>
+    <circle cx="440" cy="176" r="7"/>
+  </g>
+  <g font-family="'Geist Mono', ui-monospace, monospace" font-size="16" fill="#E7E9EA" text-anchor="end">
+    <text x="548" y="182">19 calls</text>
+    <text x="548" y="282">0 calls</text>
+    <text x="1128" y="182">14 calls</text>
+    <text x="1128" y="282">5 calls</text>
+  </g>
+
+  <!-- right: 14 calls / 5 calls -->
+  <g fill="#F5B14C">
+    <circle cx="660" cy="176" r="7"/><circle cx="680" cy="176" r="7"/><circle cx="700" cy="176" r="7"/>
+    <circle cx="720" cy="176" r="7"/><circle cx="740" cy="176" r="7"/><circle cx="760" cy="176" r="7"/>
+    <circle cx="780" cy="176" r="7"/><circle cx="800" cy="176" r="7"/><circle cx="820" cy="176" r="7"/>
+    <circle cx="840" cy="176" r="7"/><circle cx="860" cy="176" r="7"/><circle cx="880" cy="176" r="7"/>
+    <circle cx="900" cy="176" r="7"/><circle cx="920" cy="176" r="7"/>
+  </g>
+  <g fill="#70B5F9">
+    <circle cx="660" cy="276" r="7"/><circle cx="680" cy="276" r="7"/><circle cx="700" cy="276" r="7"/>
+    <circle cx="720" cy="276" r="7"/><circle cx="740" cy="276" r="7"/>
+  </g>
+  <text x="652" y="314" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="14" fill="#8B95A1">its full Concurrent Calls</text>
+
+  <text x="40" y="384" font-family="'Geist Mono', ui-monospace, monospace"
+        font-size="15" fill="#8B95A1">no call was hung up · lines came free as calls ended on their own</text>
+</svg>
