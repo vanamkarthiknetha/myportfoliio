@@ -81,18 +81,18 @@ const PostActions = ({ url, title, rawContent, next, className = "" }) => {
   };
 
   const menuItem =
-    "flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-[13px] text-ln-muted transition-colors hover:bg-white/[0.06] hover:text-ln-text";
+    "flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-[13px] text-lk-fg2 transition-colors hover:bg-lk-bg2 hover:text-lk-fg0";
 
   return (
     <div className={`flex items-center gap-2 ${className}`} ref={ref}>
       {/* Segmented pill: copy markdown + share-menu toggle */}
       <div className="relative">
-        <div className="inline-flex items-center gap-0.5 rounded-full border border-white/10 bg-white/[0.03] p-0.5">
+        <div className="inline-flex items-center gap-0.5 rounded border border-lk-sep1 bg-lk-bg1 p-0.5">
           <button
             type="button"
             onClick={copyMarkdown}
             aria-label="Copy post as Markdown"
-            className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 font-mono text-[11px] lowercase tracking-tight text-ln-muted transition-colors hover:bg-white/[0.06] hover:text-ln-text"
+            className="inline-flex h-8 items-center gap-1.5 rounded px-3 font-mono text-[11px] lowercase tracking-tight text-lk-fg2 transition-colors hover:bg-lk-bg2 hover:text-lk-fg0"
           >
             {flash === "md" ? (
               <HiCheck className="text-sm text-emerald-300" />
@@ -102,7 +102,7 @@ const PostActions = ({ url, title, rawContent, next, className = "" }) => {
             {flash === "md" ? "copied" : "md"}
           </button>
 
-          <span className="h-4 w-px bg-white/10" />
+          <span className="h-4 w-px bg-lk-sep1" />
 
           <button
             type="button"
@@ -110,7 +110,7 @@ const PostActions = ({ url, title, rawContent, next, className = "" }) => {
             aria-label="Share options"
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ln-muted transition-colors hover:bg-white/[0.06] hover:text-ln-text"
+            className="inline-flex h-8 w-8 items-center justify-center rounded text-lk-fg2 transition-colors hover:bg-lk-bg2 hover:text-lk-fg0"
           >
             <HiChevronDown
               className={`text-sm transition-transform ${
@@ -123,7 +123,7 @@ const PostActions = ({ url, title, rawContent, next, className = "" }) => {
         {menuOpen && (
           <div
             role="menu"
-            className="absolute left-0 top-full z-30 mt-2 w-48 rounded-lg border border-white/10 bg-ln-surface p-1 shadow-xl"
+            className="absolute left-0 top-full z-30 mt-2 w-48 rounded-lg border border-lk-sep1 bg-lk-bg1 p-1 shadow-xl"
           >
             <button
               type="button"
@@ -169,7 +169,7 @@ const PostActions = ({ url, title, rawContent, next, className = "" }) => {
         type="button"
         onClick={nativeShare}
         aria-label="Share this post"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-ln-muted transition-colors hover:border-white/20 hover:text-ln-text"
+        className="inline-flex h-9 w-9 items-center justify-center rounded border border-lk-sep1 bg-lk-bg1 text-lk-fg2 transition-colors hover:border-lk-sep2 hover:text-lk-fg0"
       >
         <HiOutlineArrowUpTray className="text-sm" />
       </button>
@@ -180,7 +180,7 @@ const PostActions = ({ url, title, rawContent, next, className = "" }) => {
           href={`/blog/${next.slug}`}
           aria-label={`Next post: ${next.title}`}
           title={`Next: ${next.title}`}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-ln-muted transition-colors hover:border-ln-blue/50 hover:bg-ln-blue/10 hover:text-ln-blue"
+          className="inline-flex h-9 w-9 items-center justify-center rounded border border-lk-sep1 bg-lk-bg1 text-lk-fg2 transition-colors hover:border-lk-accent/50 hover:bg-lk-accent-bg hover:text-lk-accent"
         >
           <HiArrowRight className="text-sm" />
         </Link>

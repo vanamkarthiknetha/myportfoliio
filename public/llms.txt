@@ -1,0 +1,52 @@
+# Karthik Vanam
+
+> Software engineer who builds real-time voice AI end to end: SIP and telephony, streaming STT → LLM → TTS pipelines, and the dashboards and APIs around them. Built voice AI at OpenMic (Attack Capital, YC W22) and OmniDimension.
+
+This is Karthik Vanam's personal site and blog. The homepage has a demo voice agent that answers questions about his work in the browser.
+
+## Experience
+
+- **Software Engineer, OmniDimension** (October, 2026 - December, 2026, Remote). Voice AI platform with 150K+ users, handling 20M+ conversations a month. Stack: Python, Pipecat, Odoo, PostgreSQL, Next.js, React, RabbitMQ, Grafana, AWS, SIP.
+- **Full Stack Engineer, Attack Capital (YC W22)** (September, 2025 - October, 2026, Remote). Stack: Next.js, Express.js, FastAPI, PostgreSQL, Prisma ORM, Livekit, Python, Twilio, Plivo, Jambonz, SIP, Hono, Redis, Firebase.
+- **Software Development Engineer Intern, Docable** (June, 2025 - September, 2025, Remote). Stack: Next.js, Electron, Tiptap.js, Firebase, FastAPI, OpenAI APIs, GitHub APIs, Framer Motion, Figma.
+- **App Development Intern, Fluencer Digital** (April, 2025 - May, 2025, Remote). Stack: React Native, Next.js, MongoDB.
+- **Back End Developer Intern, Talentrise Technokrate Pvt Ltd** (Feb, 2025 - May, 2025, Remote). Stack: Express.js, MongoDB, Socket.IO.
+
+## Education
+
+- Computer Science and Engineering (Cyber Security), B.Tech, Vignana Bharathi Institute of Technology (2022 - June 2026)
+
+## Projects
+
+- [OpenMic.ai](https://openmic.ai): AI voice agent platform for building and deploying conversational voice bots over phone and web. Built with Next.js, LiveKit, Express.js, Fastapi.
+- [Docable](https://docable.dev/): A Notion-like editor with AI-powered documentation generation, turning GitHub repos into live docs and syncing a Kanban board with GitHub issues. Built with Next.js, Tiptap.js, FastAPI, Firebase, Electron.
+- [CashFlow](https://cashflow-hazel.vercel.app/): A SaaS platform linking bank accounts, showing real-time transactions, enabling secure user transfers, and managing finances efficiently. Built with Next.js, Appwrite, Plaid API.
+
+## Skills
+
+- Languages: JavaScript, TypeScript, Python, C++, HTML, CSS
+- Frontend: React.js, Next.js, Electron, React Native, Expo, Tailwind CSS
+- Backend: Node.js, Express.js, FastAPI, Hono, Odoo
+- Voice & Telephony: SIP, WebRTC, Twilio, Plivo, Jambonz, LiveKit, Pipecat, STT & TTS, IVR & DTMF
+- Cloud & DevOps: Docker, AWS, GCP, Terraform, Grafana
+- Databases & Services: MySQL, MongoDB, Firebase, Supabase, Redis, Kafka, RabbitMQ, PostgreSQL, Prisma ORM
+- Tools & Platforms: Git, GitHub, Postman, Figma, VS Code, Cursor, Claude Code, Notion
+
+## Writing
+
+- [LiveKit vs Pipecat vs Vapi vs Retell: picking a voice stack](https://www.karthikvanam.me/blog/voice-agent-frameworks-compared/): The voice AI landscape splits into frameworks you build on and platforms you configure — here's how I'd choose between them.
+- [How I reduced AI voice latency to sub-500ms](https://www.karthikvanam.me/blog/ai-voice-latency-sub-500ms/): A case study in tuning a LiveKit Agents pipeline: the latency budget, turn detection, preemptive generation, and the benchmarks before and after.
+- [Ownership isn't assigned — it's taken](https://www.karthikvanam.me/blog/ownership-isnt-assigned-its-taken/): Nobody hands you ownership at a startup. I took it — by fixing unowned things loudly and staying with what I shipped.
+- [Hello, world — and how this blog works](https://www.karthikvanam.me/blog/hello-world/): A quick tour of the MDX blog powering this site: frontmatter, custom components, syntax-highlighted code, callouts, images, and diagrams.
+
+## Contact
+
+- [Email](mailto:vanamkarthiknetha@gmail.com)
+- [LinkedIn](https://www.linkedin.com/in/karthikvanam/)
+- [GitHub](https://github.com/vanamkarthiknetha)
+- [Resume](https://drive.google.com/file/d/1S0FyTWgqdB1L2wXoVhAwwiIYtLhPLPdA/view?usp=sharing)
+
+## Optional
+
+- [Homepage](https://www.karthikvanam.me/)
+- [All writing](https://www.karthikvanam.me/blog/)

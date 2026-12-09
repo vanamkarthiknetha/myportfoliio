@@ -1,33 +1,41 @@
 import { motion } from "framer-motion";
-import { fadeUp, viewportOnce } from "@/components/v2/lib/motion";
+import WordHeading from "@/components/v2/ui/WordHeading";
 
-const SectionHeading = ({ eyebrow, title, description, align = "left" }) => {
-  const alignment =
-    align === "center" ? "items-center text-center" : "items-start text-left";
+// Eyebrow + word-reveal headline + optional description, with an optional
+// action pinned right on wide screens (LiveKit's "View all customers" layout).
+const SectionHeading = ({
+  eyebrow,
+  title,
+  highlight = [],
+  description,
+  action,
+  align = "left",
+  className = "",
+}) => {
+  const center = align === "center";
   return (
-    <motion.div
-      variants={fadeUp}
-      initial="hidden"
-      whileInView="visible"
-      viewport={viewportOnce}
-      transition={{ duration: 0.6 }}
-      className={`flex flex-col gap-3 ${alignment}`}
+    <div
+      className={`flex flex-col gap-5 ${
+        action ? "md:flex-row md:items-end md:justify-between" : ""
+      } ${center ? "items-center text-center" : ""} ${className}`}
     >
-      {eyebrow && (
-        <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-ln-blue">
-          <span className="h-1 w-6 rounded-full bg-ln-blue" />
-          {eyebrow}
-        </span>
-      )}
-      <h2 className="text-balance text-3xl font-semibold tracking-tight text-ln-text sm:text-4xl md:text-[2.75rem]">
-        {title}
-      </h2>
-      {description && (
-        <p className="max-w-2xl text-balance text-sm leading-relaxed text-ln-muted sm:text-[15px]">
-          {description}
-        </p>
-      )}
-    </motion.div>
+      <div className={`max-w-2xl space-y-3 ${center ? "mx-auto" : ""}`}>
+        {eyebrow && <div className="eyebrow">{eyebrow}</div>}
+        <WordHeading text={title} highlight={highlight} />
+        {description && (
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="pt-1 text-sm leading-relaxed text-lk-fg2 lg:text-base"
+          >
+            {description}
+          </motion.p>
+        )}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </div>
   );
 };
 

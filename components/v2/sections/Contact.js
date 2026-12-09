@@ -1,32 +1,18 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Slide, toast } from "react-toastify";
-import { FaGithub, FaLinkedin } from "react-icons/fa";
-import { SiLeetcode, SiGeeksforgeeks } from "react-icons/si";
-import { IoMdMail } from "react-icons/io";
+import { FaLinkedin } from "react-icons/fa6";
+import { HiOutlineArrowRight, HiOutlineArrowUpRight } from "react-icons/hi2";
 import Container from "@/components/v2/ui/Container";
-import GlassCard from "@/components/v2/ui/GlassCard";
-import SectionHeading from "@/components/v2/ui/SectionHeading";
-import { fadeUp, viewportOnce } from "@/components/v2/lib/motion";
-import { SOCIAL_LINKS } from "@/components/v2/lib/constants";
+import WordHeading from "@/components/v2/ui/WordHeading";
+import RollText from "@/components/v2/ui/RollText";
+import { EMAIL, SOCIAL_LINKS } from "@/components/v2/lib/constants";
 import { trackEvent } from "@/components/v2/lib/analytics";
 
-const inputCls =
-  "block w-full rounded-md border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-ln-text placeholder:text-ln-dim outline-none transition-colors focus:border-ln-blue focus:bg-white/[0.05]";
-
-const SocialChip = ({ href, icon: Icon, label }) => (
-  <a
-    href={href}
-    target="_blank"
-    rel="noreferrer"
-    className="group inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] py-1.5 pl-2 pr-4 text-sm text-ln-muted transition-colors hover:border-ln-blue/40 hover:bg-ln-blue/10 hover:text-ln-text"
-  >
-    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.06] text-ln-text">
-      <Icon />
-    </span>
-    {label}
-  </a>
-);
+// livekit.com's closing "Ready to build?" block: a short headline with one
+// glowing word, a line of copy, a rolling primary CTA and a secondary button.
+// The contact form sits beside it.
+const TOAST = { position: "bottom-center", theme: "dark", transition: Slide };
 
 const Contact = () => {
   const [submitting, setSubmitting] = useState(false);
@@ -34,19 +20,11 @@ const Contact = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
-    const tid = toast.info("Sending...", {
-      position: "bottom-center",
-      autoClose: false,
-      theme: "dark",
-      transition: Slide,
-    });
+    const tid = toast.info("Sending…", { ...TOAST, autoClose: false });
     try {
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           access_key: process.env.NEXT_PUBLIC_WEB3_ACCESS_KEY,
           name: e.target.name.value,
@@ -58,200 +36,126 @@ const Contact = () => {
       toast.dismiss(tid);
       if (result.success) {
         trackEvent("contact_form_submit");
-        toast.success("Message sent — talk soon!", {
-          position: "bottom-center",
-          autoClose: 4000,
-          theme: "dark",
-          transition: Slide,
-        });
+        toast.success("Message sent. Talk soon!", { ...TOAST, autoClose: 4000 });
         e.target.reset();
       } else {
-        toast.error("Something went wrong. Try again?", {
-          position: "bottom-center",
-          autoClose: 4000,
-          theme: "dark",
-          transition: Slide,
-        });
+        toast.error("Something went wrong. Try again?", { ...TOAST, autoClose: 4000 });
       }
     } catch {
       toast.dismiss(tid);
-      toast.error("Network error. Try again?", {
-        position: "bottom-center",
-        autoClose: 4000,
-        theme: "dark",
-        transition: Slide,
-      });
+      toast.error("Network error. Try again?", { ...TOAST, autoClose: 4000 });
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <section id="contact" className="relative scroll-mt-24 py-20 sm:py-28">
+    <section id="contact" className="scroll-mt-20 py-24 lg:py-32">
       <Container>
-        <SectionHeading
-          eyebrow="Contact"
-          title="Let's build something that matters."
-          description="Have an opportunity, a project, or just want to say hi? My inbox is open."
-        />
-
-        <div className="mt-12 grid gap-4 lg:grid-cols-5">
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={viewportOnce}
-            transition={{ duration: 0.5 }}
-            className="lg:col-span-2"
-          >
-            <GlassCard className="flex h-full flex-col p-6">
-              <p className="font-mono text-[11px] lowercase tracking-[0.16em] text-ln-dim">
-                Direct
+        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+          <div className="flex flex-col gap-10">
+            <div className="max-w-prose space-y-4">
+              <WordHeading text="Ready to build?" highlight={["build?"]} size="large" />
+              <p className="pt-2 text-sm text-lk-fg2 lg:text-base">
+                Hiring for voice AI, building something real-time, or just want
+                to compare notes on latency? Send a message and I&apos;ll reply
+                personally.
               </p>
-              <a
-                href={SOCIAL_LINKS.email}
-                className="group mt-3 flex items-start gap-3"
-              >
-                <span className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-ln-muted transition-colors group-hover:border-ln-blue/40 group-hover:bg-ln-blue/10 group-hover:text-ln-blue">
-                  <IoMdMail />
-                </span>
-                <span>
-                  <span className="block break-all text-[15px] font-medium text-ln-text transition-colors group-hover:text-ln-blue">
-                    vanamkarthiknetha@gmail.com
-                  </span>
-                  <span className="block text-xs text-ln-dim">
-                    Replies usually within 24h
-                  </span>
-                </span>
-              </a>
-
-              <div className="mt-7">
-                <p className="font-mono text-[11px] lowercase tracking-[0.16em] text-ln-dim">
-                  Social
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <SocialChip
-                    href={SOCIAL_LINKS.linkedin}
-                    icon={FaLinkedin}
-                    label="LinkedIn"
-                  />
-                  <SocialChip
-                    href={SOCIAL_LINKS.github}
-                    icon={FaGithub}
-                    label="GitHub"
-                  />
-                </div>
+            </div>
+            <div className="flex flex-col gap-3">
+              <div className="grid w-full grid-cols-1 gap-3 sm:w-auto sm:grid-cols-2 lg:max-w-md">
+                <a
+                  href={SOCIAL_LINKS.email}
+                  onClick={() => trackEvent("email_click", { location: "contact" })}
+                  className="btn-primary group"
+                >
+                  <RollText>Email me</RollText>
+                </a>
+                <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+                  <FaLinkedin />
+                  Connect on LinkedIn
+                </a>
               </div>
+              <p className="text-sm text-lk-fg1">Replies within 24 hours, usually sooner.</p>
+            </div>
 
-              <div className="mt-7">
-                <p className="font-mono text-[11px] lowercase tracking-[0.16em] text-ln-dim">
-                  Coding
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <SocialChip
-                    href={SOCIAL_LINKS.leetcode}
-                    icon={SiLeetcode}
-                    label="LeetCode"
-                  />
-                  <SocialChip
-                    href={SOCIAL_LINKS.gfg}
-                    icon={SiGeeksforgeeks}
-                    label="GeeksforGeeks"
-                  />
+            <dl className="grid max-w-md grid-cols-1 divide-y divide-lk-sep1 border-y border-lk-sep1 text-sm">
+              {[
+                { k: "Email", v: EMAIL, href: SOCIAL_LINKS.email },
+                { k: "Resume", v: "View on Google Drive", href: SOCIAL_LINKS.resume, ext: true, track: "resume_download" },
+                { k: "Code", v: "github.com/vanamkarthiknetha", href: SOCIAL_LINKS.github, ext: true },
+              ].map((row) => (
+                <div key={row.k} className="flex items-center justify-between gap-4 py-3">
+                  <dt className="mono-caps text-xxs font-bold text-lk-fg4">{row.k}</dt>
+                  <dd>
+                    <a
+                      href={row.href}
+                      {...(row.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      onClick={() => row.track && trackEvent(row.track, { location: "contact" })}
+                      className="group inline-flex items-center gap-1 text-lk-fg1 transition-colors hover:text-lk-accent"
+                    >
+                      <span className="break-all">{row.v}</span>
+                      <HiOutlineArrowUpRight className="flex-none text-xs opacity-60 transition-transform group-hover:-translate-y-px group-hover:translate-x-px" />
+                    </a>
+                  </dd>
                 </div>
-              </div>
-            </GlassCard>
-          </motion.div>
+              ))}
+            </dl>
+          </div>
 
           <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={viewportOnce}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="lg:col-span-3"
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.6 }}
           >
-            <GlassCard className="p-6 sm:p-7">
-              <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="overflow-hidden rounded-lg border border-lk-sep1 bg-lk-bg1">
+              <div className="flex items-center justify-between border-b border-lk-sep1 px-5 py-3">
+                <span className="eyebrow !text-xs">Send a message</span>
+                <span className="flex items-center gap-1.5 font-mono text-xxs text-lk-fg4">
+                  <span className="live-dot h-1.5 w-1.5 rounded-full bg-lk-success" /> inbox open
+                </span>
+              </div>
+              <div className="space-y-4 p-5 sm:p-6">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label
-                      htmlFor="name"
-                      className="mb-2 block font-mono text-[11px] lowercase tracking-[0.14em] text-ln-muted"
-                    >
-                      Name
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      required
-                      placeholder="Your name"
-                      className={inputCls}
-                    />
+                    <label htmlFor="name" className="label-mono">Name</label>
+                    <input type="text" id="name" name="name" required placeholder="Your name" className="field" />
                   </div>
                   <div>
-                    <label
-                      htmlFor="email"
-                      className="mb-2 block font-mono text-[11px] lowercase tracking-[0.14em] text-ln-muted"
-                    >
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      required
-                      placeholder="you@somewhere.com"
-                      className={inputCls}
-                    />
+                    <label htmlFor="email" className="label-mono">Email</label>
+                    <input type="email" id="email" name="email" required placeholder="you@company.com" className="field" />
                   </div>
                 </div>
                 <div>
-                  <label
-                    htmlFor="message"
-                    className="mb-2 block font-mono text-[11px] lowercase tracking-[0.14em] text-ln-muted"
-                  >
-                    Message
-                  </label>
+                  <label htmlFor="message" className="label-mono">Message</label>
                   <textarea
                     id="message"
                     name="message"
-                    rows={5}
+                    rows={6}
                     required
-                    placeholder="Tell me what you're working on..."
-                    className={`${inputCls} resize-none`}
+                    placeholder="What are you building?"
+                    className="field resize-none"
                   />
                 </div>
-                <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                  <p className="text-xs text-ln-dim sm:flex-1">
-                    No spam, ever. I respond personally.
-                  </p>
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="group inline-flex w-full flex-none items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ln-blue px-5 py-2.5 text-sm font-semibold text-ln-bg transition-colors hover:bg-ln-blue-hover disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-                  >
-                    {submitting ? "Sending..." : "Send message"}
-                    {!submitting && (
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="transition-transform group-hover:translate-x-0.5"
-                      >
-                        <path d="M5 12h14M13 5l7 7-7 7" />
-                      </svg>
-                    )}
-                  </button>
-                </div>
-              </form>
-            </GlassCard>
+              </div>
+              <div className="flex flex-col-reverse items-stretch gap-3 border-t border-lk-sep1 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-lk-fg4">No spam, ever. I read every message.</p>
+                <button type="submit" disabled={submitting} className="btn-primary group">
+                  {submitting ? (
+                    <>
+                      <span aria-hidden className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-black/30 border-t-black" />
+                      Sending…
+                    </>
+                  ) : (
+                    <>
+                      <RollText>Send message</RollText>
+                      <HiOutlineArrowRight className="btn-arrow" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
           </motion.div>
         </div>
       </Container>

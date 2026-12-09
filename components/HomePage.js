@@ -7,6 +7,7 @@ import { FaXTwitter } from "react-icons/fa6";
 import { IoMdMail, IoIosArrowForward } from "react-icons/io";
 import { HiChevronDoubleDown } from "react-icons/hi";
 import { motion } from "framer-motion";
+import { RESUME_URL } from "@/components/v2/lib/constants";
 
 const HomePage = () => {
   return (
@@ -105,7 +106,7 @@ const HomePage = () => {
               <li className="text-slate-400 hover:text-slate-500 dark:hover:text-slate-300">
                 <a
                   target="_blank"
-                  href="https://drive.google.com/file/d/1S0FyTWgqdB1L2wXoVhAwwiIYtLhPLPdA/view?usp=sharing"
+                  href={RESUME_URL}
                   className=""
                 >
                   <FaCloudDownloadAlt />

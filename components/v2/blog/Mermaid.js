@@ -21,13 +21,13 @@ function loadMermaid() {
         theme: "dark",
         fontFamily: "inherit",
         themeVariables: {
-          background: "#1D2226",
-          primaryColor: "#222629",
-          primaryBorderColor: "#38434F",
+          background: "#070707",
+          primaryColor: "#131313",
+          primaryBorderColor: "#1FD5F9",
           primaryTextColor: "#E7E9EA",
-          secondaryColor: "#1D2226",
-          tertiaryColor: "#1B1F23",
-          lineColor: "#8B95A1",
+          secondaryColor: "#070707",
+          tertiaryColor: "#000000",
+          lineColor: "#707070",
           textColor: "#B0B5BB",
         },
       });
@@ -82,7 +82,7 @@ const Mermaid = ({ children }) => {
 
   if (!svg) {
     return (
-      <div className="my-7 flex min-h-[8rem] items-center justify-center rounded-lg border border-white/10 bg-ln-surface font-mono text-[12px] tracking-tight text-ln-dim">
+      <div className="my-7 flex min-h-[8rem] items-center justify-center rounded-lg border border-lk-sep1 bg-lk-bg1 font-mono text-[12px] tracking-tight text-lk-fg4">
         rendering diagram…
       </div>
     );
@@ -90,7 +90,7 @@ const Mermaid = ({ children }) => {
 
   return (
     <figure
-      className="my-7 flex justify-center overflow-x-auto rounded-lg border border-white/10 bg-ln-surface p-4 [&_svg]:h-auto [&_svg]:max-w-full"
+      className="my-7 flex justify-center overflow-x-auto rounded-lg border border-lk-sep1 bg-lk-bg1 p-4 [&_svg]:h-auto [&_svg]:max-w-full"
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );

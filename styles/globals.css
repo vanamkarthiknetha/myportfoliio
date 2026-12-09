@@ -2,65 +2,196 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ===========================================================================
+   Design system: a LiveKit-style dark theme.
+   Tokens live in tailwind.config.js (`lk-*`). Reference: docs/DESIGN_SYSTEM.md
+   =========================================================================== */
+
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 html,
 body {
-  /* `clip` prevents horizontal scroll WITHOUT creating a scroll container, so
-     `position: sticky` (e.g. the blog table-of-contents) keeps working. Plain
-     `overflow-x: hidden` would silently break it. `hidden` is the fallback for
-     browsers without `clip` support. */
+  /* `clip` stops horizontal scroll without creating a scroll container, so
+     `position: sticky` (How it works, blog rails) keeps working. */
   overflow-x: hidden;
   overflow-x: clip;
 }
 
 body {
-  background-color: #1b1f23;
-  font-feature-settings: "ss01", "cv01";
+  background-color: #000000;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Quiet, readable defaults — the colophon aesthetic: most of the work is in
-   the type and spacing, not the color. */
+::selection {
+  background: rgba(31, 213, 249, 0.3);
+  color: #fff;
+}
 
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background-color: #1b1f23;
+  background-color: #000000;
 }
 ::-webkit-scrollbar-thumb {
-  background: #38434f;
+  background: #303030;
   border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #4a5560;
+  background: #4a4a4a;
 }
 
-/* The signature: bracketed, lowercase, monospace section label. */
-.bracket-label {
-  @apply inline-flex items-center font-mono text-xs lowercase tracking-[0.18em] text-ln-dim;
+.hide-scrollbar {
+  scrollbar-width: none;
 }
-.bracket-label::before {
-  content: "[";
-  @apply mr-1.5 text-ln-dim/50;
-}
-.bracket-label::after {
-  content: "]";
-  @apply ml-1.5 text-ln-dim/50;
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
+/* 1px cyan focus ring with an offset, on every focusable element. */
+:focus-visible {
+  outline: 1px solid #1fd5f9;
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* ---- Type ------------------------------------------------------------ */
+
+  /* Section eyebrow: "DEVELOPER PLATFORM" */
+  .eyebrow {
+    @apply font-mono text-xs font-bold uppercase tracking-[0.2em] text-lk-fg3 sm:text-sm;
+  }
+  /* Small uppercase mono label: stat captions, table heads. */
+  .mono-caps {
+    @apply font-mono uppercase tracking-wider;
+  }
+  /* LiveKit's highlighted headline word: cyan with a soft teal glow. */
+  .word-glow {
+    color: #1fd5f9;
+    filter: drop-shadow(0 0 8px #035c6d);
+  }
+
+  /* ---- Buttons ----------------------------------------------------------
+     Primary: solid cyan, label rolls up on hover, turns outlined.
+     Secondary: translucent white fill. Ghost: text only.
+     Sizes: default h-9, .btn-sm h-7, .btn-lg h-11.                          */
+  .btn {
+    @apply relative inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-md border px-3.5 text-sm font-semibold tracking-tight transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60;
+    height: 2.25rem;
+  }
+  .btn-sm {
+    @apply gap-1.5 rounded px-3 text-xs;
+    height: 1.75rem;
+  }
+  .btn-lg {
+    @apply px-5 text-[15px];
+    height: 2.75rem;
+  }
+  .btn-primary {
+    @apply btn border-lk-accent bg-lk-accent text-lk-bg1 shadow-[0_0_8px_rgba(31,213,249,0.15)] hover:border-lk-cyan-200 hover:bg-transparent hover:text-lk-fg0 hover:shadow-[0_0_16px_rgba(31,213,249,0.2)];
+  }
+  .btn-secondary {
+    @apply btn border-white/[0.06] bg-white/[0.06] text-lk-fg1 hover:border-white/10 hover:bg-white/10 hover:text-lk-fg0 active:bg-white/[0.14];
+  }
+  .btn-ghost {
+    @apply btn border-transparent bg-transparent text-lk-fg1 hover:bg-lk-bg2 hover:text-lk-fg0;
+  }
+  .btn-icon {
+    @apply px-0;
+    width: 2.25rem;
+  }
+  .btn-arrow {
+    @apply transition-transform duration-200 ease-out;
+  }
+  .btn:hover .btn-arrow {
+    transform: translateX(3px);
+  }
+  .btn:hover .btn-arrow-ne {
+    transform: translate(2px, -2px);
+  }
+
+  /* ---- Surfaces ------------------------------------------------------- */
+  .card {
+    @apply relative rounded-lg border border-lk-sep1 bg-lk-bg1;
+  }
+  .card-hover {
+    @apply transition-all duration-300 ease-out hover:scale-[1.01] hover:border-lk-sep2 hover:bg-lk-bg2;
+  }
+
+  /* Chips: tech tags, skill pills. */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded border border-lk-sep1 bg-lk-bg2 px-2 py-0.5 font-mono text-[11px] text-lk-fg2 transition-colors duration-150 hover:border-lk-sep2 hover:text-lk-fg0;
+  }
+  .chip-accent {
+    @apply border-lk-accent/30 bg-lk-accent-bg text-lk-accent hover:border-lk-accent/60 hover:text-lk-accent;
+  }
+
+  /* Form fields */
+  .field {
+    @apply block w-full rounded-md border border-lk-sep1 bg-lk-bg0 px-3.5 py-2.5 text-sm text-lk-fg0 outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-lk-fg4 hover:border-lk-sep2 focus:border-lk-accent focus:shadow-[0_0_0_3px_rgba(31,213,249,0.12)];
+  }
+  .field:focus-visible {
+    outline: none;
+  }
+  .label-mono {
+    @apply mb-2 block font-mono text-xxs font-bold uppercase tracking-wider text-lk-fg3;
+  }
+}
+
+/* Hero grid: fine lines behind the hero, faded at the edges. */
+.hero-grid {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center top;
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 35%, black 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 35%, black 20%, transparent 75%);
+}
+
+/* Dotted texture used inside diagrams. */
+.dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+@keyframes caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+.caret {
+  animation: caret-blink 1s step-end infinite;
+}
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.live-dot {
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------------------
+   Legacy helpers used by the archived v1 site (pages/v1.js). Leave as is.
+--------------------------------------------------------------------------- */
 .selectDisable {
   -webkit-user-select: none;
-  -khtml-user-select: none;
   -moz-user-select: none;
-  -o-user-select: none;
   user-select: none;
 }
-
 .heading {
   @apply text-[2.5rem]/10 font-medium tracking-tighter text-balance text-center;
 }
@@ -85,25 +216,21 @@ body {
 .floater-parent:hover > .floater {
   display: block;
 }
-
 .hide {
   @apply hidden;
 }
 .unhide {
   @apply block;
 }
-
 .text-pink {
   @apply text-[rgb(244,114,182,1)];
 }
 
 /* ---------------------------------------------------------------------------
-   Blog typography — a small, scoped "prose" system so MDX posts read well
-   without pulling in @tailwindcss/typography. Scoped to `.blog-prose` so it
-   never leaks into the rest of the site.
+   Blog typography, styled like docs.livekit.io. Scoped to `.blog-prose`.
 --------------------------------------------------------------------------- */
 .blog-prose {
-  @apply text-[15.5px] leading-[1.75] text-ln-muted;
+  @apply text-[15.5px] leading-[1.75] text-lk-fg1;
 }
 .blog-prose > *:first-child {
   margin-top: 0;
@@ -112,41 +239,37 @@ body {
   @apply my-5;
 }
 .blog-prose strong {
-  @apply font-semibold text-ln-text;
+  @apply font-semibold text-lk-fg0;
 }
 .blog-prose em {
   font-style: italic;
 }
 
-/* Headings */
 .blog-prose h2 {
-  @apply mb-4 mt-11 scroll-mt-24 text-[1.6rem] font-semibold tracking-tight text-ln-text;
+  @apply mb-4 mt-14 scroll-mt-24 border-t border-lk-sep1 pt-10 font-display text-[1.75rem] font-light tracking-tight text-lk-fg0;
 }
 .blog-prose h3 {
-  @apply mb-3 mt-9 scroll-mt-24 text-[1.28rem] font-semibold tracking-tight text-ln-text;
+  @apply mb-3 mt-10 scroll-mt-24 font-display text-[1.3rem] font-normal tracking-tight text-lk-fg0;
 }
 .blog-prose h4 {
-  @apply mb-2 mt-7 scroll-mt-24 text-[1.08rem] font-semibold tracking-tight text-ln-text;
+  @apply mb-2 mt-8 scroll-mt-24 font-mono text-xs font-bold uppercase tracking-[0.18em] text-lk-fg2;
 }
-/* Heading self-links added by rehype-autolink-headings (behavior: wrap). */
 .blog-prose :is(h2, h3, h4) a {
   @apply text-inherit no-underline;
 }
 .blog-prose :is(h2, h3, h4) a:hover {
-  @apply text-ln-blue;
+  @apply text-lk-accent;
 }
 
-/* Inline links */
 .blog-prose a {
-  @apply font-medium text-ln-blue underline decoration-ln-blue/30 underline-offset-2 transition-colors hover:decoration-ln-blue;
+  @apply font-medium text-lk-accent underline decoration-lk-accent/30 underline-offset-[0.2em] transition-colors hover:decoration-lk-accent;
 }
 
-/* Lists */
 .blog-prose ul {
-  @apply my-5 list-disc space-y-2 pl-6 marker:text-ln-dim;
+  @apply my-5 list-disc space-y-2 pl-6 marker:text-lk-fg4;
 }
 .blog-prose ol {
-  @apply my-5 list-decimal space-y-2 pl-6 marker:text-ln-dim;
+  @apply my-5 list-decimal space-y-2 pl-6 marker:font-mono marker:text-lk-fg4;
 }
 .blog-prose li {
   @apply pl-1.5;
@@ -156,50 +279,46 @@ body {
   @apply my-2;
 }
 
-/* Blockquote */
 .blog-prose blockquote {
-  @apply my-6 border-l-2 border-ln-blue/40 pl-4 italic text-ln-muted;
+  @apply my-7 border-l-2 border-lk-accent pl-5 font-display text-lg font-light text-lk-fg0;
 }
 .blog-prose blockquote p {
   @apply my-2;
 }
 
-/* Rule */
 .blog-prose hr {
-  @apply my-10 border-white/10;
+  @apply my-12 border-lk-sep1;
 }
 
-/* Tables (remark-gfm) */
 .blog-prose table {
-  @apply my-6 w-full border-collapse overflow-hidden rounded-lg text-sm;
+  @apply my-7 w-full border-collapse overflow-hidden rounded-lg border border-lk-sep1 text-sm;
 }
 .blog-prose thead {
-  @apply border-b border-white/10;
+  @apply bg-lk-bg1;
 }
 .blog-prose th {
-  @apply px-3 py-2 text-left font-semibold text-ln-text;
+  @apply border-b border-lk-sep1 px-3.5 py-2.5 text-left font-mono text-xxs font-bold uppercase tracking-wider text-lk-fg3;
 }
 .blog-prose td {
-  @apply border-t border-white/[0.06] px-3 py-2 align-top text-ln-muted;
+  @apply border-t border-lk-sep1 px-3.5 py-2.5 align-top text-lk-fg1;
 }
 
-/* Inline code (block code is handled by rehype-pretty-code below) */
 .blog-prose :not(pre) > code {
-  @apply rounded-[5px] border border-white/10 bg-white/[0.05] px-[0.4em] py-[0.15em] font-mono text-[0.85em] text-ln-text;
+  @apply rounded border border-lk-sep1 bg-lk-bg2 px-[0.4em] py-[0.12em] font-mono text-[0.85em] text-lk-fg0;
 }
 
-/* ---- rehype-pretty-code (Shiki) code blocks ---- */
+/* rehype-pretty-code (Shiki) code blocks, styled like LiveKit's code tabs. */
 .blog-prose figure[data-rehype-pretty-code-figure] {
-  @apply my-6;
+  @apply my-7;
 }
 .blog-prose [data-rehype-pretty-code-title] {
-  @apply rounded-t-lg border border-b-0 border-white/10 bg-ln-surface-2 px-4 py-2 font-mono text-[12px] tracking-tight text-ln-dim;
+  @apply inline-block rounded-t-lg border border-b-0 border-lk-sep1 bg-lk-bg2 px-4 py-2 font-mono text-xs text-lk-fg0;
 }
 .blog-prose pre {
-  @apply overflow-x-auto rounded-lg border border-white/10 bg-[#15191d] py-4 text-[13.5px] leading-relaxed;
+  @apply overflow-x-auto rounded-lg border border-lk-sep1 bg-lk-bg1 py-4 text-[13.5px] leading-relaxed;
 }
 .blog-prose [data-rehype-pretty-code-title] + pre {
-  @apply rounded-t-none;
+  @apply rounded-tl-none;
 }
 .blog-prose pre code {
   @apply grid font-mono;
@@ -208,21 +327,19 @@ body {
 .blog-prose pre code > [data-line] {
   @apply border-l-2 border-transparent px-4 py-[1px];
 }
-/* Highlighted lines / words via meta strings ({1,3-4} and word) */
 .blog-prose pre code > [data-highlighted-line] {
-  @apply border-l-ln-blue/60 bg-ln-blue/[0.08];
+  @apply border-l-lk-accent bg-lk-accent/[0.08];
 }
 .blog-prose pre code [data-highlighted-chars] {
   @apply rounded bg-white/10 px-1 py-0.5;
 }
-/* Opt-in line numbers: add `showLineNumbers` to the code fence meta */
 .blog-prose pre code[data-line-numbers] > [data-line]::before {
   counter-increment: line;
   content: counter(line);
-  @apply mr-4 inline-block w-4 text-right text-ln-dim/60;
+  @apply mr-4 inline-block w-4 text-right text-lk-fg4;
 }
 
-/* Animation, used sparingly and always behind prefers-reduced-motion. */
+/* Motion is decoration: respect reduced-motion everywhere. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -1,102 +1,324 @@
-/* eslint-disable @next/next/no-img-element */
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import Container from "@/components/v2/ui/Container";
-import SocialLinks from "@/components/v2/ui/SocialLinks";
-import { SOCIAL_LINKS } from "@/components/v2/lib/constants";
-import { trackEvent } from "@/components/v2/lib/analytics";
+import {
+  HiMicrophone,
+  HiOutlineArrowRight,
+  HiOutlineArrowUp,
+  HiOutlineSpeakerWave,
+  HiOutlineSpeakerXMark,
+  HiPhone,
+  HiPhoneXMark,
+} from "react-icons/hi2";
+import AgentVisualizer from "@/components/v2/ui/AgentVisualizer";
+import WordHeading from "@/components/v2/ui/WordHeading";
+import RollText from "@/components/v2/ui/RollText";
+import useVoiceAgent from "@/components/v2/lib/useVoiceAgent";
+import { SUGGESTIONS } from "@/components/v2/lib/agentKnowledge";
+import { HERO } from "@/components/v2/lib/constants";
+
+// Two-column hero: copy on the left, the agent console on the right. The
+// console has a fixed height and scrolls its transcript internally, so
+// starting a call or asking questions never shifts the page layout.
+
+const STATE_LABEL = {
+  idle: "Ready",
+  connecting: "Connecting",
+  listening: "Listening",
+  thinking: "Thinking",
+  speaking: "Speaking",
+};
+
+const clock = (s) =>
+  `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+
+const CORNERS = [
+  { left: "0%", top: "0%" },
+  { left: "100%", top: "0%" },
+  { left: "100%", top: "100%" },
+  { left: "0%", top: "100%" },
+];
+
+// LiveKit's agent orb: an 11×11 dot grid on a separator-grey plate with four
+// blurred cyan lights. On hover they fade in; during a call they orbit.
+const Orb = ({ agent }) => {
+  const { state, active, levelRef, start } = agent;
+  return (
+    <button
+      type="button"
+      onClick={active ? undefined : () => start()}
+      disabled={active}
+      aria-label={active ? `Agent ${STATE_LABEL[state]}` : "Talk to Karthik's voice agent"}
+      className={`group relative rounded-lg bg-lk-bg1 disabled:cursor-default ${active ? "" : "cursor-pointer"}`}
+    >
+      <span aria-hidden className="absolute -inset-1 -z-10 overflow-hidden rounded-[8px] bg-lk-sep1">
+        {CORNERS.map((pos, i) => (
+          <motion.span
+            key={i}
+            className={`absolute h-[35px] w-[35px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lk-accent blur-[17.5px] transition-opacity duration-500 ${
+              active ? "opacity-90" : "opacity-0 group-hover:opacity-70"
+            }`}
+            initial={pos}
+            animate={
+              active
+                ? {
+                    left: [0, 1, 2, 3, 4].map((k) => CORNERS[(i + k) % 4].left),
+                    top: [0, 1, 2, 3, 4].map((k) => CORNERS[(i + k) % 4].top),
+                  }
+                : pos
+            }
+            transition={active ? { duration: 6, repeat: Infinity, ease: "linear" } : { duration: 0.6 }}
+          />
+        ))}
+        <span className="absolute inset-[1.5px] rounded-[6.5px] bg-lk-bg1" />
+      </span>
+      <AgentVisualizer state={state} levelRef={levelRef} size={4} gap={10} className="m-4" />
+    </button>
+  );
+};
+
+const Transcript = ({ agent }) => {
+  const scroller = useRef(null);
+  const { transcript, interim, state, active } = agent;
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [transcript, interim, state]);
+
+  return (
+    // Not an aria-live region while the agent talks: screen readers and
+    // read-aloud tools would speak the same answer again in the system voice.
+    // When muted, the text is the only output, so it is announced.
+    <div ref={scroller} aria-live={agent.muted ? "polite" : "off"} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4 text-sm">
+      {!active && transcript.length === 0 && (
+        <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
+          <p className="max-w-xs text-sm leading-relaxed text-lk-fg2">
+            Ask where I&apos;ve built voice AI, what I build with, or how to
+            reach me. It answers out loud.
+          </p>
+          <button type="button" onClick={() => agent.start()} className="btn-primary group">
+            <HiPhone />
+            <RollText>Start a call</RollText>
+          </button>
+        </div>
+      )}
+      {active && transcript.length === 0 && (
+        <p className="font-mono text-xs text-lk-fg4">Connecting to agent…</p>
+      )}
+      {transcript.map((m) =>
+        m.role === "user" ? (
+          <div key={m.id} className="flex justify-end">
+            <p className="max-w-[85%] rounded-lg rounded-br-sm bg-lk-bg3 px-3 py-2 text-lk-fg0">{m.text}</p>
+          </div>
+        ) : (
+          <div key={m.id} className="max-w-[94%]">
+            <span className="mb-1 block font-mono text-xxs font-bold uppercase tracking-wider text-lk-accent">Agent</span>
+            <p className="leading-relaxed text-lk-fg1">
+              {m.text.split(/\s+/).slice(0, m.shown).join(" ")}
+              {m.shown < m.text.split(/\s+/).length && <span className="caret ml-0.5 text-lk-accent">▍</span>}
+            </p>
+          </div>
+        )
+      )}
+      {state === "thinking" && (
+        <div className="flex gap-1 pt-1" aria-label="Agent is thinking">
+          {[0, 1, 2].map((i) => (
+            <motion.span
+              key={i}
+              className="h-1.5 w-1.5 rounded-full bg-lk-fg3"
+              animate={{ opacity: [0.2, 1, 0.2] }}
+              transition={{ duration: 1, repeat: Infinity, delay: i * 0.15 }}
+            />
+          ))}
+        </div>
+      )}
+      {interim && (
+        <div className="flex justify-end">
+          <p className="max-w-[85%] rounded-lg border border-dashed border-lk-sep2 px-3 py-2 text-lk-fg3">{interim}</p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// The fixed-size console: header, orb, transcript, suggestions, input.
+const AgentConsole = ({ agent }) => {
+  const [text, setText] = useState("");
+  const { state, active, micOn, micSupported, muted } = agent;
+
+  const askOrStart = (q) => (active ? agent.ask(q) : agent.start(q));
+
+  const submit = (e) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    askOrStart(text);
+    setText("");
+  };
+
+  return (
+    <div className="flex h-[36rem] flex-col overflow-hidden rounded-lg border border-lk-sep1 bg-lk-bg1 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] sm:h-[38rem]">
+      {/* header */}
+      <div className="flex h-12 flex-none items-center justify-between border-b border-lk-sep1 px-4">
+        <span className="flex min-w-0 items-center gap-2">
+          <span className={`h-1.5 w-1.5 flex-none rounded-full ${active ? "live-dot bg-lk-success" : "bg-lk-accent"}`} />
+          <span className="hidden whitespace-nowrap font-mono text-xxs font-bold uppercase tracking-wider text-lk-fg2 sm:inline">
+            Karthik&apos;s agent ·
+          </span>
+          <span className="whitespace-nowrap font-mono text-xxs uppercase tracking-wider text-lk-fg3">
+            {STATE_LABEL[state]}
+            {active && ` · ${clock(agent.seconds)}`}
+          </span>
+        </span>
+        <span className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={agent.toggleMute}
+            aria-label={muted ? "Unmute agent voice" : "Mute agent voice"}
+            className="btn-ghost btn-sm btn-icon w-7"
+          >
+            {muted ? <HiOutlineSpeakerXMark /> : <HiOutlineSpeakerWave />}
+          </button>
+          <button
+            type="button"
+            onClick={agent.end}
+            disabled={!active}
+            className="btn btn-sm border-red-500/30 bg-red-500/10 text-red-300 hover:border-red-500/60 hover:bg-red-500/20 disabled:border-lk-sep1 disabled:bg-transparent disabled:text-lk-fg4 disabled:opacity-100"
+          >
+            <HiPhoneXMark />
+            End
+          </button>
+        </span>
+      </div>
+
+      {/* orb */}
+      <div className="dot-grid relative flex h-56 flex-none items-center justify-center border-b border-lk-sep1 sm:h-60">
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${active ? "opacity-100" : "opacity-0"}`}
+          style={{ background: "radial-gradient(closest-side, rgba(31,213,249,0.10), transparent)" }}
+        />
+        <Orb agent={agent} />
+      </div>
+
+      <Transcript agent={agent} />
+
+      {/* suggestions */}
+      <div className="hide-scrollbar flex flex-none gap-1.5 overflow-x-auto border-t border-lk-sep1 px-4 py-2.5">
+        {SUGGESTIONS.map((s) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => askOrStart(s)}
+            className="shrink-0 rounded-full border border-lk-sep1 bg-lk-bg0 px-3 py-1 text-xs text-lk-fg2 transition-colors hover:border-lk-accent/50 hover:text-lk-fg0"
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+
+      {/* input */}
+      <form onSubmit={submit} className="flex flex-none items-center gap-2 border-t border-lk-sep1 p-2">
+        {micSupported && (
+          <button
+            type="button"
+            onClick={micOn ? agent.stopMic : active ? agent.startMic : () => agent.start()}
+            aria-label={micOn ? "Stop listening" : "Ask with your voice"}
+            aria-pressed={micOn}
+            className={`btn btn-icon flex-none ${
+              micOn ? "border-lk-accent bg-lk-accent-bg text-lk-accent" : "border-lk-sep1 bg-lk-bg2 text-lk-fg1 hover:text-lk-fg0"
+            }`}
+          >
+            <HiMicrophone className={micOn ? "live-dot" : ""} />
+          </button>
+        )}
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={micOn ? "Listening… speak now" : "Ask about Karthik's work…"}
+          aria-label="Ask the agent a question"
+          className="h-9 min-w-0 flex-1 bg-transparent px-2 text-sm text-lk-fg0 outline-none placeholder:text-lk-fg4"
+        />
+        <button type="submit" aria-label="Send" disabled={!text.trim()} className="btn-primary btn-icon flex-none">
+          <HiOutlineArrowUp />
+        </button>
+      </form>
+    </div>
+  );
+};
 
 const Hero = () => {
-  return (
-    <section
-      id="home"
-      className="relative flex min-h-[100svh] items-center pt-24 sm:pt-28"
-    >
-      {/* decorative background glow — kept faint; the page stays quiet */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/3 -z-10 h-[32rem] w-[32rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-ln-blue/[0.06] blur-[130px]"
-      />
-      <Container className="relative">
-        <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.05 }}
-            className="inline-flex items-center gap-2.5 font-mono text-xs lowercase tracking-[0.18em] text-ln-dim"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-ln-blue" />
-            full stack engineer
-          </motion.div>
+  const agent = useVoiceAgent();
 
-          <motion.h1
-            initial={{ opacity: 0, y: 24 }}
+  return (
+    <section id="home" className="relative overflow-x-clip pb-20 pt-28 sm:pt-32 lg:pb-28">
+      <div aria-hidden className="hero-grid pointer-events-none absolute inset-x-0 top-0 h-[54rem]" />
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+        <div className="flex flex-col items-start">
+          <motion.span
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.15 }}
-            className="mt-6 text-balance text-[2.5rem] font-semibold leading-[1.1] tracking-tight text-ln-text sm:text-5xl lg:text-[3.75rem] xl:text-[4.5rem]"
+            transition={{ duration: 0.5 }}
+            className="eyebrow"
           >
-            Hi, I&apos;m <span className="text-ln-blue">Karthik</span>.
-            <br />
-            <span className="text-ln-text">
-              Building <span className="text-ln-blue">Voice AI</span>.
-            </span>
-          </motion.h1>
+            Karthik Vanam · Software engineer
+          </motion.span>
+
+          <WordHeading
+            as="h1"
+            size="split"
+            immediate
+            delay={0.15}
+            words={HERO.words}
+            highlight={HERO.highlight}
+            className="mt-5"
+          />
 
           <motion.p
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.3 }}
-            className="mt-6 max-w-xl text-balance text-base leading-relaxed text-ln-muted sm:text-[17px]"
+            transition={{ duration: 0.6, delay: 0.6 }}
+            className="max-w-xl pt-6 text-base text-lk-fg1 lg:text-lg"
           >
-            I craft performant, reliable products at the intersection of web, AI,
-            and voice — from real-time voice agents to production-grade systems.
+            {HERO.sub}
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.4 }}
-            className="mt-8 flex flex-wrap items-center justify-center gap-3"
+            transition={{ duration: 0.6, delay: 0.75 }}
+            className="mt-8 flex flex-wrap items-center gap-3"
           >
+            {/* Both states render the same-size button, so nothing moves. */}
+            {agent.active ? (
+              <a href="#experience" className="btn-primary btn-lg group w-48">
+                <RollText>Explore my work</RollText>
+                <HiOutlineArrowRight className="btn-arrow" />
+              </a>
+            ) : (
+              <button type="button" onClick={() => agent.start()} className="btn-primary btn-lg group w-48">
+                <HiPhone />
+                <RollText>Talk to my agent</RollText>
+              </button>
+            )}
             <a
-              href="#experience"
-              className="group inline-flex items-center gap-2 rounded-full bg-ln-blue px-5 py-2.5 text-sm font-semibold text-ln-bg transition-colors hover:bg-ln-blue-hover"
+              href={agent.active ? "#contact" : "#experience"}
+              className="group inline-flex h-11 items-center gap-1.5 rounded-md px-4 text-[15px] font-semibold text-lk-fg1 transition-colors hover:bg-lk-bg2 hover:text-lk-fg0"
             >
-              View my work
-              <svg
-                className="transition-transform group-hover:translate-x-0.5"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M5 12h14M13 5l7 7-7 7" />
-              </svg>
+              {agent.active ? "Get in touch" : "Explore my work"}
+              <HiOutlineArrowRight className="transition-transform group-hover:translate-x-0.5" />
             </a>
-            <a
-              href={SOCIAL_LINKS.resume}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => trackEvent("resume_download", { location: "hero" })}
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-transparent px-5 py-2.5 text-sm font-semibold text-ln-text transition-colors hover:border-white/30 hover:bg-white/[0.04]"
-            >
-              Download résumé
-            </a>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.5 }}
-            className="mt-8 flex justify-center"
-          >
-            <SocialLinks />
           </motion.div>
         </div>
-      </Container>
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.3, ease: [0.23, 1, 0.32, 1] }}
+          className="min-w-0"
+        >
+          <AgentConsole agent={agent} />
+        </motion.div>
+      </div>
     </section>
   );
 };

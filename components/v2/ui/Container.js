@@ -1,11 +1,12 @@
-const Container = ({ children, className = "", id }) => {
+// LiveKit's page frame: max-w-7xl with 24px gutters.
+const Container = ({ children, className = "", id, as: Tag = "div" }) => {
   return (
-    <div
+    <Tag
       id={id}
-      className={`relative mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10 ${className}`}
+      className={`relative mx-auto w-full max-w-7xl px-6 ${className}`}
     >
       {children}
-    </div>
+    </Tag>
   );
 };
 

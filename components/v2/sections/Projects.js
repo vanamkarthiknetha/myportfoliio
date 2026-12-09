@@ -1,83 +1,67 @@
 /* eslint-disable @next/next/no-img-element */
 import { motion } from "framer-motion";
-import { FaGithub } from "react-icons/fa";
-import { HiOutlineArrowTopRightOnSquare } from "react-icons/hi2";
+import { FaGithub } from "react-icons/fa6";
+import { HiOutlineArrowUpRight } from "react-icons/hi2";
 import Container from "@/components/v2/ui/Container";
 import GlassCard from "@/components/v2/ui/GlassCard";
 import SectionHeading from "@/components/v2/ui/SectionHeading";
-import { fadeUp, viewportOnce } from "@/components/v2/lib/motion";
+import RollText from "@/components/v2/ui/RollText";
+import { SOCIAL_LINKS } from "@/components/v2/lib/constants";
 import projects from "@/data/projects/projects";
 
-const ProjectCard = ({ name, data, index }) => {
-  const liveValid = data.live && data.live !== "/404";
-  const codeValid = data.code && data.code !== "/404";
-  const imgSrc = data.img ? `/projects/${data.img}` : `/projects/${name}.png`;
+// Bento of project cards in the style of LiveKit's agent-demo cards: framed
+// media on a dot grid, a mono tag, then title, copy, stack and actions.
+const ProjectCard = ({ name, data, index, featured }) => {
+  const live = data.live && data.live !== "/404" ? data.live : null;
+  const code = data.code && data.code !== "/404" ? data.code : null;
+  const img = data.img ? `/projects/${data.img}` : `/projects/${name}.png`;
+
   return (
     <motion.li
-      variants={fadeUp}
-      initial="hidden"
-      whileInView="visible"
-      viewport={viewportOnce}
-      transition={{ duration: 0.5, delay: index * 0.05 }}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.55, delay: index * 0.08 }}
+      className={featured ? "md:col-span-2 lg:row-span-2" : ""}
     >
-      <GlassCard className="flex h-full flex-col p-4">
-        <div className="relative aspect-[16/10] overflow-hidden">
+      <GlassCard className="flex h-full flex-col">
+        <div className={`dot-grid relative overflow-hidden border-b border-lk-sep1 bg-lk-bg0 ${featured ? "aspect-[16/10]" : "aspect-[16/9]"}`}>
           <img
-            src={imgSrc}
-            alt={name}
-            className="absolute inset-0 h-full w-full object-contain transition-transform duration-700 group-hover:scale-[1.03]"
+            src={img}
+            alt={`${name} preview`}
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-contain p-4 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
           />
           {data.tag && (
-            <div className="absolute right-3 top-3 z-10">
-              <span className="inline-block whitespace-nowrap rounded-md border border-ln-blue/30 bg-ln-bg/80 px-2 py-1 font-mono text-[10px] lowercase tracking-tight text-ln-blue/90 backdrop-blur">
-                {data.tag}
-              </span>
-            </div>
+            <span className="mono-caps absolute left-3 top-3 rounded border border-lk-sep2 bg-lk-bg0/80 px-2 py-1 text-xxs font-bold text-lk-fg2 backdrop-blur">
+              {data.tag}
+            </span>
           )}
         </div>
-
-        <div className="flex flex-1 flex-col p-2 pt-5">
-          <h3 className="text-base font-semibold text-ln-text transition-colors group-hover:text-ln-blue">
+        <div className="flex flex-1 flex-col p-5 sm:p-6">
+          <h3 className={`font-display font-light tracking-tight text-lk-fg0 ${featured ? "text-2xl lg:text-3xl" : "text-xl"}`}>
             {name}
           </h3>
-          <p className="mt-2 text-sm leading-relaxed text-ln-muted">
-            {data.desc}
-          </p>
-
+          <p className="mt-2 text-sm leading-relaxed text-lk-fg2">{data.desc}</p>
           <div className="mt-4 flex flex-wrap gap-1.5">
             {data.techstack.split(",").map((t) => (
-              <span
-                key={t.trim()}
-                className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] tracking-tight text-ln-muted"
-              >
+              <span key={t.trim()} className="chip">
                 {t.trim()}
               </span>
             ))}
           </div>
-
-          <div className="mt-auto flex items-center gap-2 pt-5">
-            {liveValid ? (
-              <a
-                href={data.live}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-ln-blue px-3.5 py-1.5 text-[12px] font-semibold text-ln-bg transition-colors hover:bg-ln-blue-hover"
-              >
-                Live demo
-                <HiOutlineArrowTopRightOnSquare className="text-sm" />
+          <div className="mt-auto flex items-center gap-2 pt-6">
+            {live ? (
+              <a href={live} target="_blank" rel="noopener noreferrer" className="btn-primary btn-sm group">
+                <RollText>Try it out</RollText>
               </a>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-[12px] font-medium text-ln-dim">
+              <span className="mono-caps inline-flex h-7 items-center gap-1.5 rounded border border-dashed border-lk-sep2 px-3 text-xxs text-lk-fg4">
                 Demo offline
               </span>
             )}
-            {codeValid && (
-              <a
-                href={data.code}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-transparent px-3.5 py-1.5 text-[12px] font-semibold text-ln-text transition-colors hover:border-white/30 hover:bg-white/[0.04]"
-              >
+            {code && (
+              <a href={code} target="_blank" rel="noopener noreferrer" className="btn-secondary btn-sm">
                 <FaGithub />
                 Code
               </a>
@@ -89,29 +73,29 @@ const ProjectCard = ({ name, data, index }) => {
   );
 };
 
-const Projects = () => {
-  return (
-    <section id="projects" className="relative scroll-mt-24 py-20 sm:py-28">
-      <Container>
-        <SectionHeading
-          eyebrow="Projects"
-          title="What I've shipped."
-          description="Products and projects I've shipped — at work and on my own time."
-        />
-
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2">
-          {Object.keys(projects).map((key, idx) => (
-            <ProjectCard
-              key={key}
-              name={key}
-              data={projects[key]}
-              index={idx}
-            />
-          ))}
-        </ul>
-      </Container>
-    </section>
-  );
-};
+const Projects = () => (
+  <section id="projects" className="scroll-mt-20 py-24 lg:py-32">
+    <Container>
+      <SectionHeading
+        eyebrow="Projects"
+        title="Products I've shipped"
+        highlight={["shipped"]}
+        description="Built at work and on my own time. Each one is live, or was."
+        action={
+          <a href={SOCIAL_LINKS.github} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+            <FaGithub />
+            View all on GitHub
+            <HiOutlineArrowUpRight className="btn-arrow btn-arrow-ne" />
+          </a>
+        }
+      />
+      <ul className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {Object.keys(projects).map((key, i) => (
+          <ProjectCard key={key} name={key} data={projects[key]} index={i} featured={i === 0} />
+        ))}
+      </ul>
+    </Container>
+  </section>
+);
 
 export default Projects;

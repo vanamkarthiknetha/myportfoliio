@@ -3,7 +3,6 @@ import Head from "next/head";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote";
 import { HiOutlineArrowLeft } from "react-icons/hi2";
-import Container from "@/components/v2/ui/Container";
 import BlogLayout from "@/components/v2/blog/BlogLayout";
 import TableOfContents from "@/components/v2/blog/TableOfContents";
 import PostActions from "@/components/v2/blog/PostActions";
@@ -13,7 +12,7 @@ import { formatDate, resolveImageSrc } from "@/components/v2/blog/format";
 import { SITE_URL } from "@/components/v2/lib/constants";
 import { getAllPosts, getPostBySlug } from "@/lib/blog";
 
-export default function BlogPost({ meta, mdxSource, toc, rawContent, prev, next }) {
+export default function BlogPost({ meta, mdxSource, toc, rawContent, prev, next, posts }) {
   const url = `${SITE_URL}/blog/${meta.slug}`;
   const cover = resolveImageSrc(meta.cover);
   const ogImage = cover
@@ -25,7 +24,7 @@ export default function BlogPost({ meta, mdxSource, toc, rawContent, prev, next 
   return (
     <>
       <Head>
-        <title>{`${meta.title} — Karthik Vanam`}</title>
+        <title>{`${meta.title} · Karthik Vanam`}</title>
         <meta name="description" content={meta.summary} />
         <link rel="canonical" href={url} />
         <meta property="og:type" content="article" />
@@ -43,116 +42,124 @@ export default function BlogPost({ meta, mdxSource, toc, rawContent, prev, next 
         <meta name="twitter:title" content={meta.title} />
         <meta name="twitter:description" content={meta.summary} />
         <meta name="twitter:image" content={ogImage} />
-        <meta name="theme-color" content="#1B1F23" />
+        <meta name="theme-color" content="#000000" />
       </Head>
 
-      <BlogLayout>
-        <div className="py-8 sm:py-12">
-          <Container className="max-w-5xl">
-            <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-12">
-              {/* Left rail — table of contents (large screens only). Only the
-                  TOC list scrolls; the action cluster sits below it in an
-                  unclipped area so its dropdown is never cut off. */}
-              <aside className="hidden lg:block">
-                <div className="sticky top-24 flex max-h-[calc(100vh-6rem)] flex-col">
-                  <div className="min-h-0 overflow-y-auto pr-1">
-                    <TableOfContents toc={toc} />
-                  </div>
-                  <div className="mt-5 shrink-0 border-t border-white/10 pt-5">
+      <BlogLayout posts={posts}>
+        <div className="mx-auto w-full max-w-7xl px-6">
+          <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[15rem_minmax(0,1fr)_13rem]">
+            {/* Left rail: every post, like the docs sidebar */}
+            <aside className="hidden border-r border-lk-sep1 lg:block">
+              <nav aria-label="All posts" className="sticky top-16 max-h-[calc(100vh_-_4rem)] overflow-y-auto py-10 pr-5">
+                <Link
+                  href="/blog"
+                  className="mb-4 flex items-center gap-1.5 font-mono text-xxs font-bold uppercase tracking-wider text-lk-fg3 transition-colors hover:text-lk-fg0"
+                >
+                  <HiOutlineArrowLeft />
+                  All writing
+                </Link>
+                <ul className="space-y-0.5">
+                  {posts.map((p) => {
+                    const on = p.slug === meta.slug;
+                    return (
+                      <li key={p.slug}>
+                        <Link
+                          href={`/blog/${p.slug}`}
+                          aria-current={on ? "page" : undefined}
+                          className={`block rounded-md px-2.5 py-2 text-[13px] leading-snug transition-colors ${
+                            on
+                              ? "bg-lk-bg2 font-semibold text-lk-fg0"
+                              : "text-lk-fg3 hover:bg-lk-bg1 hover:text-lk-fg1"
+                          }`}
+                        >
+                          {p.title}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            </aside>
+
+            {/* Article */}
+            <article className="min-w-0 py-10 lg:py-12">
+              <div className="mx-auto max-w-[46rem]">
+                <nav aria-label="Breadcrumb" className="flex items-center gap-2 font-mono text-xxs uppercase tracking-wider text-lk-fg4">
+                  <Link href="/blog" className="transition-colors hover:text-lk-fg0">
+                    Writing
+                  </Link>
+                  {meta.tags?.[0] && (
+                    <>
+                      <span>/</span>
+                      <span className="text-lk-fg3">{meta.tags[0]}</span>
+                    </>
+                  )}
+                </nav>
+
+                <header className="mt-5">
+                  <h1 className="text-balance font-display text-4xl font-light leading-[1.1] tracking-tight text-lk-fg0 sm:text-5xl">
+                    {meta.title}
+                  </h1>
+                  {meta.summary && (
+                    <p className="mt-5 text-balance text-base leading-relaxed text-lk-fg2 lg:text-lg">
+                      {meta.summary}
+                    </p>
+                  )}
+                  <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 border-y border-lk-sep1 py-3">
+                    <span className="flex items-center gap-2 font-mono text-xxs uppercase tracking-wider text-lk-fg3">
+                      <time dateTime={meta.date || undefined}>{formatDate(meta.date)}</time>
+                      {meta.readingTime && (
+                        <>
+                          <span className="text-lk-fg4">·</span>
+                          <span>{meta.readingTime} min read</span>
+                        </>
+                      )}
+                    </span>
+                    {meta.tags?.length > 0 && (
+                      <span className="flex flex-wrap gap-1.5">
+                        {meta.tags.map((tag) => (
+                          <span key={tag} className="chip">
+                            {tag}
+                          </span>
+                        ))}
+                      </span>
+                    )}
                     <PostActions
                       url={url}
                       title={meta.title}
                       rawContent={rawContent}
                       next={next}
+                      className="ml-auto xl:hidden"
                     />
                   </div>
-                </div>
-              </aside>
+                </header>
 
-              {/* Article column */}
-              <article className="min-w-0">
-                <Link
-                  href="/blog"
-                  className="inline-flex items-center gap-1.5 font-mono text-[12px] lowercase tracking-tight text-ln-muted transition-colors hover:text-ln-text"
-                >
-                  <HiOutlineArrowLeft />
-                  all writing
-                </Link>
-
-                <header className="mt-6">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[12px] tracking-tight text-ln-dim">
-                <time dateTime={meta.date || undefined}>
-                  {formatDate(meta.date)}
-                </time>
-                {meta.readingTime && (
-                  <>
-                    <span className="text-white/20">·</span>
-                    <span>{meta.readingTime} min read</span>
-                  </>
+                {cover && (
+                  <div className="mt-8 overflow-hidden rounded-lg border border-lk-sep1">
+                    <img src={cover} alt="" className="w-full object-cover" />
+                  </div>
                 )}
-              </div>
 
-              <h1 className="mt-3 text-balance text-3xl font-semibold tracking-tight text-ln-text sm:text-4xl">
-                {meta.title}
-              </h1>
-
-              {meta.summary && (
-                <p className="mt-4 text-balance text-[15px] leading-relaxed text-ln-muted">
-                  {meta.summary}
-                </p>
-              )}
-
-              {meta.tags?.length > 0 && (
-                <div className="mt-5 flex flex-wrap gap-1.5">
-                  {meta.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] tracking-tight text-ln-muted"
-                    >
-                      {tag}
-                    </span>
-                  ))}
+                <div className="blog-prose mt-10">
+                  <MDXRemote {...mdxSource} components={mdxComponents} />
                 </div>
-              )}
-            </header>
 
-            {/* Actions — visible on mobile/tablet where the left rail is hidden */}
-            <PostActions
-              url={url}
-              title={meta.title}
-              rawContent={rawContent}
-              next={next}
-              className="mt-6 lg:hidden"
-            />
-
-            {cover && (
-              <div className="mt-8 overflow-hidden rounded-lg border border-white/10">
-                <img
-                  src={cover}
-                  alt={meta.title}
-                  className="w-full object-cover"
-                />
+                <PostNav prev={prev} next={next} />
               </div>
-            )}
+            </article>
 
-            <div className="blog-prose mt-9">
-              <MDXRemote {...mdxSource} components={mdxComponents} />
-            </div>
-
-            <PostNav prev={prev} next={next} />
-
-            <div className="mt-10 border-t border-white/10 pt-6">
-              <Link
-                href="/blog"
-                className="inline-flex items-center gap-1.5 font-mono text-[12px] lowercase tracking-tight text-ln-blue/90 transition-colors hover:text-ln-blue"
-              >
-                <HiOutlineArrowLeft />
-                back to all writing
-              </Link>
-            </div>
-              </article>
-            </div>
-          </Container>
+            {/* Right rail: on this page + actions */}
+            <aside className="hidden xl:block">
+              <div className="sticky top-16 flex max-h-[calc(100vh_-_4rem)] flex-col py-12">
+                <div className="min-h-0 overflow-y-auto pr-1">
+                  <TableOfContents toc={toc} />
+                </div>
+                <div className="mt-6 shrink-0 border-t border-lk-sep1 pt-5">
+                  <PostActions url={url} title={meta.title} rawContent={rawContent} next={next} />
+                </div>
+              </div>
+            </aside>
+          </div>
         </div>
       </BlogLayout>
     </>
@@ -270,5 +277,5 @@ export async function getStaticProps({ params }) {
     },
   });
 
-  return { props: { meta, mdxSource, toc, rawContent: content, prev, next } };
+  return { props: { meta, mdxSource, toc, rawContent: content, prev, next, posts } };
 }

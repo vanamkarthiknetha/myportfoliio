@@ -1,29 +1,27 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { HiOutlineArrowTopRightOnSquare } from "react-icons/hi2";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { HiChevronDown, HiOutlineArrowUpRight } from "react-icons/hi2";
 import Container from "@/components/v2/ui/Container";
-import GlassCard from "@/components/v2/ui/GlassCard";
 import SectionHeading from "@/components/v2/ui/SectionHeading";
-import Badge from "@/components/v2/ui/Badge";
-import { fadeUp, viewportOnce } from "@/components/v2/lib/motion";
 import exp from "@/data/about/exp";
+import edu from "@/data/about/edu";
+import { CGPA } from "@/components/v2/lib/constants";
 
-const POINTS_PREVIEW = 2;
+// LiveKit's "Built for every kind of agent" tabs, used for the career story:
+// one tab per role, a progress bar that auto-advances until you interact,
+// and a panel with the summary on the left and the work on the right.
+const AUTO_MS = 9000;
 
 // Tint metrics (300–500ms, 1M+, 99.9%+, 3×, 10,000+ …) without touching the
-// data. A token only qualifies if it starts with a digit AND carries a
-// unit/suffix/range/grouping — so bare numbers ("382 Communications", the "2"
-// in "OAuth2") and words that merely contain "ms" ("systems") are left alone.
-// "150 concurrent" is also tinted (bare number, matched by its trailing word).
+// data. Bare numbers ("382 Communications", "OAuth2") are left alone.
 const METRIC_RE =
   /(\d[\d.,]*(?:\s?[–-]\s?\d[\d.,]*)?(?:ms|×|x|%|M|K|k)?\+?|\d+(?=\s+concurrent))/g;
 const isMetric = (t) =>
   /^\d/.test(t) && /(ms|×|x|%|[MKk]|[–-]\d|,\d|\+|^150$)/.test(t);
-
-const highlightMetrics = (text) =>
+export const highlightMetrics = (text) =>
   text.split(METRIC_RE).map((part, i) =>
     part && isMetric(part) ? (
-      <span key={i} className="font-medium text-amber-300/90">
+      <span key={i} className="font-mono text-[0.92em] text-lk-accent">
         {part}
       </span>
     ) : (
@@ -31,155 +29,257 @@ const highlightMetrics = (text) =>
     )
   );
 
-// An entry has either flat `points` or headed `sections: [{ title, points }]`.
-const toSections = (data) =>
-  data.sections ?? [{ title: null, points: data.points ?? [] }];
+const shortOrg = (org = "") => org.replace(/\s*\(.*\)\s*/, "");
+const year = (d = "") => (d.match(/\d{4}/g) || []).join(" – ");
 
-// Keep only the first `limit` points, across sections, for the collapsed view.
-const truncateSections = (sections, limit) => {
-  const out = [];
-  let left = limit;
-  for (const s of sections) {
-    if (left <= 0) break;
-    out.push({ ...s, points: s.points.slice(0, left) });
-    left -= s.points.length;
-  }
-  return out;
-};
+const ROLES = Object.entries(exp).map(([role, data]) => ({
+  key: role,
+  role,
+  ...data,
+  sections: data.sections ?? [{ title: null, points: data.points ?? [] }],
+}));
+
+const TABS = [
+  ...ROLES.map((r) => ({ key: r.key, label: shortOrg(r.org), sub: year(r.duration) })),
+  { key: "education", label: "Education", sub: "2022 – 2026" },
+];
 
 const PointList = ({ points }) => (
-  <ul className="space-y-2">
+  <ul className="space-y-2.5">
     {points.map((p, i) => (
-      <li key={i} className="flex gap-3 text-sm leading-relaxed text-ln-muted">
-        <span className="mt-2 h-1 w-1 flex-none rounded-full bg-ln-dim" />
+      <li key={i} className="flex gap-3 text-sm leading-relaxed text-lk-fg1">
+        <span aria-hidden className="mt-[0.6em] h-1 w-1 flex-none bg-lk-accent" />
         <span>{highlightMetrics(p)}</span>
       </li>
     ))}
   </ul>
 );
 
-const ExperienceCard = ({ role, data, index }) => {
-  const [expanded, setExpanded] = useState(false);
-  const sections = toSections(data);
-  const total = sections.reduce((n, s) => n + s.points.length, 0);
-  const visibleSections = expanded
-    ? sections
-    : truncateSections(sections, POINTS_PREVIEW);
-  const canExpand = total > POINTS_PREVIEW;
+// Headed sections become an accordion; a flat list shows 4 points + "more".
+const Work = ({ role }) => {
+  const [open, setOpen] = useState(0);
+  const [all, setAll] = useState(false);
+  const headed = role.sections.length > 1 || role.sections[0].title;
 
-  return (
-    <motion.li
-      variants={fadeUp}
-      initial="hidden"
-      whileInView="visible"
-      viewport={viewportOnce}
-      transition={{ duration: 0.55, delay: index * 0.05 }}
-      className="relative pl-8 sm:pl-10"
-    >
-      <span className="absolute left-0 top-7 flex h-6 w-6 items-center justify-center">
-        <span className="relative h-2.5 w-2.5 rounded-full border-2 border-ln-blue bg-ln-bg" />
-      </span>
-
-      <GlassCard className="p-5 sm:p-6">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-          <div>
-            <h3 className="text-base font-semibold text-ln-text sm:text-lg">
-              {role}
-            </h3>
-            {data.org && (
-              <p className="mt-0.5 text-sm text-ln-blue">@ {data.org}</p>
-            )}
-          </div>
-          <div className="flex items-center gap-2 font-mono text-[11px] tracking-tight text-ln-dim">
-            <span>{data.duration}</span>
-            {data.type && (
-              <>
-                <span className="h-1 w-1 rounded-full bg-ln-dim/60" />
-                <span>{data.type}</span>
-              </>
-            )}
-          </div>
-        </div>
-
-        {data.summary && (
-          <p className="mt-3 text-sm italic text-ln-dim">
-            {highlightMetrics(data.summary)}
-          </p>
-        )}
-
-        <div className="mt-4 space-y-5">
-          {visibleSections.map((s, i) => (
-            <div key={s.title ?? i}>
-              {s.title && (
-                <h4 className="mb-2 text-sm font-semibold text-ln-text">
-                  {s.title}
-                </h4>
-              )}
-              <PointList points={s.points} />
-            </div>
-          ))}
-        </div>
-
-        {canExpand && (
+  if (!headed) {
+    const points = role.sections[0].points;
+    const shown = all ? points : points.slice(0, 4);
+    return (
+      <div>
+        <PointList points={shown} />
+        {points.length > 4 && (
           <button
-            onClick={() => setExpanded((v) => !v)}
-            className="mt-3 font-mono text-[11px] lowercase tracking-tight text-ln-blue/90 transition-colors hover:text-ln-blue"
+            type="button"
+            onClick={() => setAll((v) => !v)}
+            className="btn-ghost btn-sm -ml-3 mt-4 font-mono uppercase tracking-wider text-lk-accent"
           >
-            {expanded ? "show less" : `show ${total - POINTS_PREVIEW} more`}
+            {all ? "Show less" : `Show ${points.length - 4} more`}
+            <HiChevronDown className={`transition-transform ${all ? "rotate-180" : ""}`} />
           </button>
         )}
+      </div>
+    );
+  }
 
-        {data.technologies && (
-          <div className="mt-5 flex flex-wrap gap-1.5">
-            {data.technologies.map((t) => (
-              <Badge key={t}>{t}</Badge>
-            ))}
+  return (
+    <div className="divide-y divide-lk-sep1 rounded-lg border border-lk-sep1">
+      {role.sections.map((s, i) => {
+        const isOpen = open === i;
+        return (
+          <div key={s.title}>
+            <button
+              type="button"
+              onClick={() => setOpen(isOpen ? -1 : i)}
+              aria-expanded={isOpen}
+              className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition-colors hover:bg-lk-bg2"
+            >
+              <span className="flex items-center gap-3">
+                <span className="font-mono text-xxs text-lk-fg4">{String(i + 1).padStart(2, "0")}</span>
+                <span className={`text-sm font-semibold ${isOpen ? "text-lk-fg0" : "text-lk-fg1"}`}>{s.title}</span>
+              </span>
+              <span className="flex items-center gap-3">
+                <span className="font-mono text-xxs text-lk-fg4">{s.points.length}</span>
+                <HiChevronDown className={`text-lk-fg3 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
+              </span>
+            </button>
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.25, ease: "easeOut" }}
+                  className="overflow-hidden"
+                >
+                  <div className="px-4 pb-4 pt-1">
+                    <PointList points={s.points} />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-        )}
+        );
+      })}
+    </div>
+  );
+};
 
-        {data.links && data.links.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {data.links.map((l) => (
-              <a
-                key={l.url}
-                href={l.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-ln-blue/40 bg-ln-blue/10 px-3 py-1 text-[11px] font-semibold text-ln-blue transition-colors hover:border-ln-blue hover:bg-ln-blue/15"
-              >
-                {l.name}
-                <HiOutlineArrowTopRightOnSquare className="text-[12px]" />
-              </a>
-            ))}
+const RolePanel = ({ role }) => (
+  <div className="grid gap-8 p-6 lg:grid-cols-5 lg:gap-12 lg:p-8">
+    <div className="space-y-5 lg:col-span-2">
+      <div>
+        <p className="eyebrow !text-xs">{role.duration}{role.type ? ` · ${role.type}` : ""}</p>
+        <h3 className="mt-3 font-display text-2xl font-light tracking-tight text-lk-fg0 lg:text-3xl">
+          {role.role}
+        </h3>
+        <p className="mt-1 text-base text-lk-accent">{role.org}</p>
+      </div>
+      {role.summary && (
+        <p className="text-base leading-relaxed text-lk-fg1">{highlightMetrics(role.summary)}</p>
+      )}
+      {role.technologies && (
+        <div className="flex flex-wrap gap-1.5">
+          {role.technologies.map((t) => (
+            <span key={t} className="chip">{t}</span>
+          ))}
+        </div>
+      )}
+      {role.links?.length > 0 && (
+        <div className="flex flex-wrap gap-2 pt-1">
+          {role.links.map((l) => (
+            <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="btn-secondary btn-sm">
+              {l.name}
+              <HiOutlineArrowUpRight className="btn-arrow btn-arrow-ne" />
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+    <div className="min-w-0 lg:col-span-3">
+      <Work role={role} />
+    </div>
+  </div>
+);
+
+const EducationPanel = () => {
+  const b = edu["B.Tech"];
+  const m = b.branch.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+  return (
+    <div className="grid gap-8 p-6 lg:grid-cols-5 lg:gap-12 lg:p-8">
+      <div className="space-y-3 lg:col-span-2">
+        <p className="eyebrow !text-xs">{b.duration}</p>
+        <h3 className="font-display text-2xl font-light tracking-tight text-lk-fg0 lg:text-3xl">B.Tech, {m ? m[1] : b.branch}</h3>
+        {m && <p className="text-base text-lk-accent">Specialisation: {m[2]}</p>}
+        <p className="text-base text-lk-fg1">{b.inst_name}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-px self-start overflow-hidden rounded-lg border border-lk-sep1 bg-lk-sep1 lg:col-span-3">
+        {[
+          { v: CGPA, l: "CGPA" },
+          { v: "4 yrs", l: "Programme" },
+          { v: "CSE", l: "Department" },
+          { v: "Cyber", l: "Security track" },
+        ].map((s) => (
+          <div key={s.l} className="bg-lk-bg1 p-5">
+            <div className="font-mono text-lg text-lk-fg0">{s.v}</div>
+            <div className="mono-caps text-xxs font-bold text-lk-fg4">{s.l}</div>
           </div>
-        )}
-      </GlassCard>
-    </motion.li>
+        ))}
+      </div>
+    </div>
   );
 };
 
 const Experience = () => {
-  const roles = Object.keys(exp);
+  const [active, setActive] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.3 });
+    if (ref.current) io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+
+  const running = auto && !paused && inView;
+
+  useEffect(() => {
+    if (!running) return;
+    const t = setTimeout(() => setActive((a) => (a + 1) % TABS.length), AUTO_MS);
+    return () => clearTimeout(t);
+  }, [running, active]);
+
+  const choose = (i) => {
+    setAuto(false);
+    setActive(i);
+  };
+
+  const tab = TABS[active];
+  const role = ROLES.find((r) => r.key === tab.key);
+
   return (
-    <section id="experience" className="relative scroll-mt-24 py-20 sm:py-28">
+    <section id="experience" className="scroll-mt-20 py-24 lg:py-32">
       <Container>
         <SectionHeading
-          eyebrow="Experience"
-          title="Where I've left my fingerprints."
-          description="A timeline of roles, companies, and the work I'm proudest of."
+          eyebrow="Career"
+          title="Shipped at startups, in production"
+          highlight={["production"]}
+          description="Five roles, from backend internships to owning a voice AI stack end to end. Every one shipped to real users."
         />
 
-        <ol className="relative mt-12 space-y-5">
-          <span className="pointer-events-none absolute left-3 top-3 bottom-3 hidden w-px bg-white/10 sm:block" />
-          {roles.map((role, idx) => (
-            <ExperienceCard
-              key={role}
-              role={role}
-              data={exp[role]}
-              index={idx}
-            />
-          ))}
-        </ol>
+        <div
+          ref={ref}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          className="mt-12 overflow-hidden rounded-lg border border-lk-sep1 bg-lk-bg1"
+        >
+          <div role="tablist" aria-label="Roles" className="hide-scrollbar flex overflow-x-auto border-b border-lk-sep1">
+            {TABS.map((t, i) => {
+              const on = i === active;
+              return (
+                <button
+                  key={t.key}
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => choose(i)}
+                  className={`relative min-w-[9.5rem] flex-1 border-r border-lk-sep1 px-4 py-3.5 text-left transition-colors last:border-r-0 ${
+                    on ? "bg-lk-bg2" : "hover:bg-lk-bg2/60"
+                  }`}
+                >
+                  <span className={`block truncate text-sm font-semibold ${on ? "text-lk-fg0" : "text-lk-fg3"}`}>
+                    {t.label}
+                  </span>
+                  <span className="mt-0.5 block font-mono text-xxs text-lk-fg4">{t.sub}</span>
+                  <span className="absolute inset-x-0 bottom-0 h-[2px] bg-transparent">
+                    {on && (
+                      <motion.span
+                        key={`${active}-${running}`}
+                        className="block h-full origin-left bg-lk-accent shadow-[0_0_8px_rgba(31,213,249,0.6)]"
+                        initial={{ scaleX: running ? 0 : 1 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: running ? AUTO_MS / 1000 : 0, ease: "linear" }}
+                      />
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={tab.key}
+              role="tabpanel"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+            >
+              {role ? <RolePanel role={role} /> : <EducationPanel />}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </Container>
     </section>
   );

@@ -1,104 +1,74 @@
-import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
-import { FaGithub } from "react-icons/fa";
-import { HiOutlineArrowTopRightOnSquare } from "react-icons/hi2";
+import { FaGithub } from "react-icons/fa6";
+import { HiOutlineArrowUpRight } from "react-icons/hi2";
 import Container from "@/components/v2/ui/Container";
-import GlassCard from "@/components/v2/ui/GlassCard";
-import SectionHeading from "@/components/v2/ui/SectionHeading";
-import { fadeUp, viewportOnce } from "@/components/v2/lib/motion";
-import { SOCIAL_LINKS } from "@/components/v2/lib/constants";
+import { GITHUB_USER, SOCIAL_LINKS } from "@/components/v2/lib/constants";
+import useContributions from "@/components/v2/lib/useContributions";
 
 const GitHubCalendar = dynamic(
   () => import("react-github-calendar").then((m) => m.GitHubCalendar),
   { ssr: false }
 );
 
-const GITHUB_USER = "vanamkarthiknetha";
-
+// Empty cell, then four steps of LiveKit cyan.
 const calendarTheme = {
-  light: ["#242a2f", "#0e4429", "#006d32", "#26a641", "#39d353"],
-  dark: ["#242a2f", "#0e4429", "#006d32", "#26a641", "#39d353"],
+  light: ["#131313", "#012A32", "#116172", "#17889F", "#1FD5F9"],
+  dark: ["#131313", "#012A32", "#116172", "#17889F", "#1FD5F9"],
 };
 
+// Contribution graph in a LiveKit panel: a header bar with live status, the
+// calendar, and a footer with the profile link.
 const GitHubActivity = () => {
-  const [total, setTotal] = useState(null);
-
-  useEffect(() => {
-    let active = true;
-    fetch(`https://github-contributions-api.jogruber.com/v4/${GITHUB_USER}?y=last`)
-      .then((r) => r.json())
-      .then((d) => {
-        if (!active || !Array.isArray(d?.contributions)) return;
-        setTotal(d.contributions.reduce((sum, c) => sum + (c.count || 0), 0));
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-
+  const total = useContributions();
   return (
-    <section id="activity" className="relative scroll-mt-24 py-20 sm:py-28">
+    <section id="activity" className="scroll-mt-20 py-12 lg:py-16">
       <Container>
-        <SectionHeading
-          eyebrow="Activity"
-          title="Consistently shipping."
-          description="A snapshot of my coding activity and commits over the past year."
-        />
-
         <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
-          transition={{ duration: 0.5 }}
-          className="mt-10"
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6 }}
+          className="overflow-hidden rounded-lg border border-lk-sep1 bg-lk-bg1"
         >
-          <GlassCard className="p-5 sm:p-7">
-            <p className="font-mono text-[13px] tracking-tight text-ln-muted">
-              {total !== null
-                ? `${total.toLocaleString()} contributions in the last year`
-                : "contributions in the last year"}
-            </p>
-
-            <div className="mt-5 overflow-x-auto pb-1 text-ln-muted">
-              <GitHubCalendar
-                username={GITHUB_USER}
-                colorScheme="dark"
-                theme={calendarTheme}
-                blockSize={13}
-                blockMargin={4}
-                fontSize={13}
-                showWeekdayLabels
-                hideTotalCount
-                style={{ color: "var(--ln-muted, #8b949e)" }}
-                errorMessage="Couldn't load GitHub activity."
-              />
-            </div>
-
-            <div className="mt-6 flex flex-col items-start gap-3 border-t border-white/[0.06] pt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-              <a
-                href={SOCIAL_LINKS.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 text-sm text-ln-muted transition-colors hover:text-ln-text"
-              >
-                <FaGithub className="text-base" />
-                @{GITHUB_USER}
-                <HiOutlineArrowTopRightOnSquare className="text-xs opacity-70 transition-opacity group-hover:opacity-100" />
-              </a>
-              <a
-                href={SOCIAL_LINKS.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-transparent px-4 py-2 text-[13px] font-semibold text-ln-text transition-colors hover:border-white/30 hover:bg-white/[0.04] max-sm:w-full"
-              >
-                <FaGithub />
-                View GitHub Profile
-              </a>
-            </div>
-          </GlassCard>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-lk-sep1 px-5 py-3">
+            <span className="flex items-center gap-2.5">
+              <span className="live-dot h-1.5 w-1.5 rounded-full bg-lk-success" />
+              <span className="eyebrow !text-xs">Open source activity</span>
+            </span>
+            <span className="font-mono text-xs text-lk-fg3">
+              {total ? (
+                <>
+                  <span className="text-lk-fg0">{total.toLocaleString()}</span> contributions · last 12 months
+                </>
+              ) : (
+                "last 12 months"
+              )}
+            </span>
+          </div>
+          <div className="overflow-x-auto px-5 py-6 text-lk-fg3">
+            <GitHubCalendar
+              username={GITHUB_USER}
+              colorScheme="dark"
+              theme={calendarTheme}
+              blockSize={12}
+              blockMargin={4}
+              blockRadius={1}
+              fontSize={12}
+              showWeekdayLabels
+              hideTotalCount
+              errorMessage="Couldn't load GitHub activity."
+            />
+          </div>
+          <div className="flex items-center justify-between border-t border-lk-sep1 px-5 py-3">
+            <span className="flex items-center gap-2 text-sm text-lk-fg2">
+              <FaGithub /> @{GITHUB_USER}
+            </span>
+            <a href={SOCIAL_LINKS.github} target="_blank" rel="noopener noreferrer" className="btn-secondary btn-sm">
+              View profile
+              <HiOutlineArrowUpRight className="btn-arrow btn-arrow-ne" />
+            </a>
+          </div>
         </motion.div>
       </Container>
     </section>
