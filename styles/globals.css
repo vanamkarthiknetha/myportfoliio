@@ -7,8 +7,10 @@
    Tokens live in tailwind.config.js (`lk-*`). Reference: docs/DESIGN_SYSTEM.md
    =========================================================================== */
 
+/* No `scroll-behavior: smooth` here: session-replay players (Clarity) apply
+   page CSS and then set scroll positions, so a CSS smooth scroll makes replays
+   lag and jump. In-page links scroll smoothly via useSmoothHashLinks instead. */
 html {
-  scroll-behavior: smooth;
   color-scheme: dark;
 }
 

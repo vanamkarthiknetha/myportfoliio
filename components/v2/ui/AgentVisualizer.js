@@ -33,6 +33,7 @@ const PATTERNS = {
 
 const AgentVisualizer = ({ state = "idle", levelRef, size = 3, gap = 9, className = "" }) => {
   const refs = useRef([]);
+  const root = useRef(null);
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -42,9 +43,15 @@ const AgentVisualizer = ({ state = "idle", levelRef, size = 3, gap = 9, classNam
     const start = performance.now();
     let seed = DOTS.map(() => Math.random());
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    // Only animate while on screen: every lit-square change is a DOM mutation,
+    // and an endless stream of them bloats Clarity session recordings.
+    let visible = true;
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    if (root.current) io.observe(root.current);
 
     const frame = (now) => {
       raf = requestAnimationFrame(frame);
+      if (!visible) return;
       const s = stateRef.current;
       const fps = s === "speaking" ? 18 : 12;
       if (now - last < 1000 / fps) return;
@@ -61,11 +68,15 @@ const AgentVisualizer = ({ state = "idle", levelRef, size = 3, gap = 9, classNam
       }
     };
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+    };
   }, [levelRef]);
 
   return (
     <div
+      ref={root}
       aria-hidden
       className={`grid ${className}`}
       style={{ gridTemplateColumns: `repeat(${N}, 1fr)`, gap }}

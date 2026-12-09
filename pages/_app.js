@@ -9,10 +9,12 @@ import {
   pageview,
   isTrackingDisabled,
 } from "@/components/v2/lib/analytics";
+import useSmoothHashLinks from "@/components/v2/lib/useSmoothHashLinks";
 
 export default function App({ Component, pageProps }) {
   const router = useRouter();
   const [trackingOn, setTrackingOn] = useState(false);
+  useSmoothHashLinks();
 
   useEffect(() => {
     const allowed = !isTrackingDisabled();
