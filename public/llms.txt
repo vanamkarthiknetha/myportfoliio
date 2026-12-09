@@ -18,6 +18,7 @@ This is Karthik Vanam's personal site and blog. The homepage has a demo voice ag
 
 ## Projects
 
+- [OmniDimension](https://omnidim.io): Voice AI platform with 150K+ users and 20M+ conversations a month. I worked on bulk calling and concurrency, live call quality, integrations like Salesforce, and compliance. Built with Python, Pipecat, Next.js, Odoo, PostgreSQL, RabbitMQ.
 - [OpenMic.ai](https://openmic.ai): AI voice agent platform for building and deploying conversational voice bots over phone and web. Built with Next.js, LiveKit, Express.js, Fastapi.
 - [Docable](https://docable.dev/): A Notion-like editor with AI-powered documentation generation, turning GitHub repos into live docs and syncing a Kanban board with GitHub issues. Built with Next.js, Tiptap.js, FastAPI, Firebase, Electron.
 - [CashFlow](https://cashflow-hazel.vercel.app/): A SaaS platform linking bank accounts, showing real-time transactions, enabling secure user transfers, and managing finances efficiently. Built with Next.js, Appwrite, Plaid API.

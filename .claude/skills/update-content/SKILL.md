@@ -11,7 +11,7 @@ description: Change the portfolio's content - roles, education, projects, skills
 | --- | --- |
 | Roles (Experience tabs, Shipped marquee) | `data/about/exp.json`: `{ org, duration, summary?, points[] or sections[{title, points}], technologies[], type, links[] }` |
 | Education | `data/about/edu.json`; CGPA shown comes from `CGPA` in `components/v2/lib/constants.js` |
-| Projects | `data/projects/projects.json`; images in `public/projects/` |
+| Projects | `data/projects/projects.json`; images in `public/projects/`. The first two projects get full-width cards. Add `"images": [{ "src": "folder/file.jpg", "label": "Short label" }, …]` (2+ entries) to show a crossfading slideshow with labelled tabs instead of the single `img`. Save screenshots as ~1440×810 JPEGs (16:9, dark mode where the product has one) |
 | Skills | `data/about/skills.json` + `EXTRA_SKILLS` / `SKILLS_ORDER` in `constants.js`; icons at `public/skills/<Category>/<slug>.svg` |
 | Hero, announcement, nav menus, stack list, "How it works" steps, scale stats, integrations, company strip | `components/v2/lib/constants.js` |
 | Demo voice agent answers and suggestions | `components/v2/lib/agentKnowledge.js` |

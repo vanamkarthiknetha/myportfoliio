@@ -184,6 +184,16 @@ body {
   animation: live-pulse 1.6s ease-in-out infinite;
 }
 
+/* Progress bar under the active slide tab (ui/ProjectSlideshow). */
+@keyframes slide-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 /* ---------------------------------------------------------------------------
    Legacy helpers used by the archived v1 site (pages/v1.js). Leave as is.
 --------------------------------------------------------------------------- */

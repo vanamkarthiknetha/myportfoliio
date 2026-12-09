@@ -1,4 +1,16 @@
 {
+    "OmniDimension":{
+        "desc":"Voice AI platform with 150K+ users and 20M+ conversations a month. I worked on bulk calling and concurrency, live call quality, integrations like Salesforce, and compliance.",
+        "live":"https://omnidim.io",
+        "techstack":"Python, Pipecat, Next.js, Odoo, PostgreSQL, RabbitMQ",
+        "img":"omnidimension/website.jpg",
+        "images":[
+            {"src":"omnidimension/website.jpg","label":"Website"},
+            {"src":"omnidimension/assistants.jpg","label":"Assistants"},
+            {"src":"omnidimension/call-logs.jpg","label":"Call logs"}
+        ],
+        "tag":"OmniDimension"
+    },
     "OpenMic.ai":{
         "desc":"AI voice agent platform for building and deploying conversational voice bots over phone and web.",
         "live":"https://openmic.ai",

@@ -72,4 +72,5 @@ primary button, or the highlighted words.
 - Continuous loops (visualizer, globe, marquee) pause or freeze under `prefers-reduced-motion`.
 - **Phones (below `lg`) get calmer motion:** nothing may change a section's height while it animates (fixed-height logs and consoles, step details always shown instead of opening and closing); no auto-cycling highlights unless the thing they point at is on screen (the stack diagram cycles on desktop only; phones highlight on tap); timers tick a few times a second, never per frame, and pause briefly after a tap.
 - Heavy media (GIFs, large SVGs) goes through `ui/LoadingImage`, which shows a dot-matrix "Loading preview" placeholder until the file arrives.
+- Projects with several screenshots use `ui/ProjectSlideshow`: crossfade every 3.8s while on screen, pause on hover/touch, labelled tabs with a progress line, swipe on phones, only advances to loaded images, still under reduced motion.
 - Blog tables sit in a `.table-scroll` box (added by the MDX `table` override) so wide tables scroll sideways on phones without the page scrolling.

@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 // An <img> that shows a placeholder until the file has downloaded: a small
 // pulsing dot matrix (the agent visualizer's look) with "Loading preview", and
@@ -7,12 +7,22 @@ import { useCallback, useState } from "react";
 //
 // The page is pre-rendered, so the browser can finish loading the image before
 // React attaches onLoad. The ref callback catches that case via `complete`.
-const LoadingImage = ({ src, alt, className = "", loading = "lazy", label = "Loading preview" }) => {
+const LoadingImage = ({ src, alt, className = "", loading = "lazy", label = "Loading preview", onLoaded }) => {
   const [state, setState] = useState("loading"); // loading | loaded | error
+  const loadedCb = useRef(onLoaded);
+  loadedCb.current = onLoaded;
 
-  const ref = useCallback((el) => {
-    if (el && el.complete) setState(el.naturalWidth ? "loaded" : "error");
+  const done = useCallback((ok) => {
+    setState(ok ? "loaded" : "error");
+    if (ok) loadedCb.current?.();
   }, []);
+
+  const ref = useCallback(
+    (el) => {
+      if (el && el.complete) done(Boolean(el.naturalWidth));
+    },
+    [done]
+  );
 
   return (
     <>
@@ -50,8 +60,8 @@ const LoadingImage = ({ src, alt, className = "", loading = "lazy", label = "Loa
         alt={alt}
         loading={loading}
         decoding="async"
-        onLoad={() => setState("loaded")}
-        onError={() => setState("error")}
+        onLoad={() => done(true)}
+        onError={() => done(false)}
         className={`transition-opacity duration-500 ${state === "loaded" ? "opacity-100" : "opacity-0"} ${className}`}
       />
     </>

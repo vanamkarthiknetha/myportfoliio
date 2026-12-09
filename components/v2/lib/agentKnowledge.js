@@ -51,8 +51,8 @@ const INTENTS = [
   {
     id: "projects",
     keys: [/project|built|side|docable|cashflow|portfolio/i],
-    text: "Three to look at: OpenMic.ai, a platform for voice agents over phone and web; Docable, a Notion-like editor that turns GitHub repos into live docs; and CashFlow, a finance app built on Plaid.",
-    say: "Three to look at: OpenMic dot AI, a platform for voice agents over phone and web; Docable, a Notion like editor that turns GitHub repos into live docs; and CashFlow, a finance app built on Plaid.",
+    text: "Four to look at: OmniDimension, a voice AI platform with 150K+ users; OpenMic.ai, a platform for voice agents over phone and web; Docable, a Notion-like editor that turns GitHub repos into live docs; and CashFlow, a finance app built on Plaid.",
+    say: "Four to look at: OmniDimension, a voice AI platform with over a hundred and fifty thousand users; OpenMic dot AI, a platform for voice agents over phone and web; Docable, a Notion like editor that turns GitHub repos into live docs; and CashFlow, a finance app built on Plaid.",
   },
   {
     id: "education",
