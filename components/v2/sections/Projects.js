@@ -9,8 +9,10 @@ import LoadingImage from "@/components/v2/ui/LoadingImage";
 import { SOCIAL_LINKS } from "@/components/v2/lib/constants";
 import projects from "@/data/projects/projects";
 
-// Bento of project cards in the style of LiveKit's agent-demo cards: framed
-// media on a dot grid, a mono tag, then title, copy, stack and actions.
+// Project cards in the style of LiveKit's agent-demo cards: framed media on a
+// dot grid, a mono tag, then title, copy, stack and actions. The first
+// (featured) project is a full-width card with media left and text right;
+// the rest sit two to a row. No card stretches past its content.
 const ProjectCard = ({ name, data, index, featured }) => {
   const live = data.live && data.live !== "/404" ? data.live : null;
   const code = data.code && data.code !== "/404" ? data.code : null;
@@ -22,10 +24,14 @@ const ProjectCard = ({ name, data, index, featured }) => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.55, delay: index * 0.08 }}
-      className={featured ? "md:col-span-2 lg:row-span-2" : ""}
+      className={featured ? "md:col-span-2" : ""}
     >
-      <GlassCard className="flex h-full flex-col">
-        <div className={`dot-grid relative overflow-hidden border-b border-lk-sep1 bg-lk-bg0 ${featured ? "aspect-[16/10]" : "aspect-[16/9]"}`}>
+      <GlassCard className={`flex h-full flex-col ${featured ? "md:flex-row" : ""}`}>
+        <div
+          className={`dot-grid relative overflow-hidden border-b border-lk-sep1 bg-lk-bg0 ${
+            featured ? "aspect-[16/10] md:w-[58%] md:flex-none md:border-b-0 md:border-r" : "aspect-[16/9]"
+          }`}
+        >
           <LoadingImage
             src={img}
             alt={`${name} preview`}
@@ -37,11 +43,11 @@ const ProjectCard = ({ name, data, index, featured }) => {
             </span>
           )}
         </div>
-        <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <div className={`flex flex-1 flex-col p-5 sm:p-6 ${featured ? "md:justify-center md:p-8 lg:p-10" : ""}`}>
           <h3 className={`font-display font-light tracking-tight text-lk-fg0 ${featured ? "text-2xl lg:text-3xl" : "text-xl"}`}>
             {name}
           </h3>
-          <p className="mt-2 text-sm leading-relaxed text-lk-fg2">{data.desc}</p>
+          <p className={`mt-2 leading-relaxed text-lk-fg2 ${featured ? "text-sm lg:text-base" : "text-sm"}`}>{data.desc}</p>
           <div className="mt-4 flex flex-wrap gap-1.5">
             {data.techstack.split(",").map((t) => (
               <span key={t.trim()} className="chip">
@@ -49,7 +55,7 @@ const ProjectCard = ({ name, data, index, featured }) => {
               </span>
             ))}
           </div>
-          <div className="mt-auto flex items-center gap-2 pt-6">
+          <div className={`flex items-center gap-2 pt-6 ${featured ? "" : "mt-auto"}`}>
             {live ? (
               <a href={live} target="_blank" rel="noopener noreferrer" className="btn-primary btn-sm group">
                 <RollText>Try it out</RollText>
@@ -88,7 +94,7 @@ const Projects = () => (
           </a>
         }
       />
-      <ul className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-12 grid gap-4 md:grid-cols-2">
         {Object.keys(projects).map((key, i) => (
           <ProjectCard key={key} name={key} data={projects[key]} index={i} featured={i === 0} />
         ))}
