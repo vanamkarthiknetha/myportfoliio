@@ -31,7 +31,7 @@ const yearsOfExperience = () => {
   const start = new Date(EXPERIENCE_START);
   const now = new Date();
   const years = (now - start) / (1000 * 60 * 60 * 24 * 365.25);
-  return `~${Math.round(years)}`;
+  return `${Math.round(years)}`;
 };
 
 export const CGPA = "8.78";

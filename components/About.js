@@ -7,6 +7,9 @@ import skills from "@/data/about/skills";
 import edu from "@/data/about/edu";
 import exp from "@/data/about/exp";
 
+// Entries may use headed `sections` instead of flat `points`.
+const pointsOf = (e) => e.points ?? e.sections.flatMap((s) => s.points);
+
 const About = () => {
   const markup = { __html: about.about };
   const [expandedItems, setExpandedItems] = useState({});
@@ -133,14 +136,14 @@ const About = () => {
                         </p>
                       </div>
                       <ul className="list-disc list-inside  p-0 mt-6 md:mt-0 p-color flex flex-col gap-2 xs:gap-0">
-                        {getDisplayedPoints(exp[key].points, key).map(
+                        {getDisplayedPoints(pointsOf(exp[key]), key).map(
                           (ele, index) => {
                             const displayedPoints = getDisplayedPoints(
-                              exp[key].points,
+                              pointsOf(exp[key]),
                               key
                             );
                             const isLastTruncated =
-                              shouldShowReadMore(exp[key].points) &&
+                              shouldShowReadMore(pointsOf(exp[key])) &&
                               !expandedItems[key] &&
                               index === displayedPoints.length - 1;
 
@@ -156,7 +159,7 @@ const About = () => {
                           }
                         )}
                         {expandedItems[key] &&
-                          shouldShowReadMore(exp[key].points) && (
+                          shouldShowReadMore(pointsOf(exp[key])) && (
                             <div>
                               <button
                                 onClick={() => toggleExpanded(key)}

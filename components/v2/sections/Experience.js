@@ -14,9 +14,11 @@ const POINTS_PREVIEW = 2;
 // data. A token only qualifies if it starts with a digit AND carries a
 // unit/suffix/range/grouping — so bare numbers ("382 Communications", the "2"
 // in "OAuth2") and words that merely contain "ms" ("systems") are left alone.
-const METRIC_RE = /(\d[\d.,]*(?:\s?[–-]\s?\d[\d.,]*)?(?:ms|×|x|%|M|K|k)?\+?)/g;
+// "150 concurrent" is also tinted (bare number, matched by its trailing word).
+const METRIC_RE =
+  /(\d[\d.,]*(?:\s?[–-]\s?\d[\d.,]*)?(?:ms|×|x|%|M|K|k)?\+?|\d+(?=\s+concurrent))/g;
 const isMetric = (t) =>
-  /^\d/.test(t) && /(ms|×|x|%|[MKk]|[–-]\d|,\d|\+)/.test(t);
+  /^\d/.test(t) && /(ms|×|x|%|[MKk]|[–-]\d|,\d|\+|^150$)/.test(t);
 
 const highlightMetrics = (text) =>
   text.split(METRIC_RE).map((part, i) =>
@@ -29,12 +31,41 @@ const highlightMetrics = (text) =>
     )
   );
 
+// An entry has either flat `points` or headed `sections: [{ title, points }]`.
+const toSections = (data) =>
+  data.sections ?? [{ title: null, points: data.points ?? [] }];
+
+// Keep only the first `limit` points, across sections, for the collapsed view.
+const truncateSections = (sections, limit) => {
+  const out = [];
+  let left = limit;
+  for (const s of sections) {
+    if (left <= 0) break;
+    out.push({ ...s, points: s.points.slice(0, left) });
+    left -= s.points.length;
+  }
+  return out;
+};
+
+const PointList = ({ points }) => (
+  <ul className="space-y-2">
+    {points.map((p, i) => (
+      <li key={i} className="flex gap-3 text-sm leading-relaxed text-ln-muted">
+        <span className="mt-2 h-1 w-1 flex-none rounded-full bg-ln-dim" />
+        <span>{highlightMetrics(p)}</span>
+      </li>
+    ))}
+  </ul>
+);
+
 const ExperienceCard = ({ role, data, index }) => {
   const [expanded, setExpanded] = useState(false);
-  const visiblePoints = expanded
-    ? data.points
-    : data.points.slice(0, POINTS_PREVIEW);
-  const canExpand = data.points.length > POINTS_PREVIEW;
+  const sections = toSections(data);
+  const total = sections.reduce((n, s) => n + s.points.length, 0);
+  const visibleSections = expanded
+    ? sections
+    : truncateSections(sections, POINTS_PREVIEW);
+  const canExpand = total > POINTS_PREVIEW;
 
   return (
     <motion.li
@@ -70,24 +101,31 @@ const ExperienceCard = ({ role, data, index }) => {
           </div>
         </div>
 
-        <ul className="mt-4 space-y-2">
-          {visiblePoints.map((p, i) => (
-            <li
-              key={i}
-              className="flex gap-3 text-sm leading-relaxed text-ln-muted"
-            >
-              <span className="mt-2 h-1 w-1 flex-none rounded-full bg-ln-dim" />
-              <span>{highlightMetrics(p)}</span>
-            </li>
+        {data.summary && (
+          <p className="mt-3 text-sm italic text-ln-dim">
+            {highlightMetrics(data.summary)}
+          </p>
+        )}
+
+        <div className="mt-4 space-y-5">
+          {visibleSections.map((s, i) => (
+            <div key={s.title ?? i}>
+              {s.title && (
+                <h4 className="mb-2 text-sm font-semibold text-ln-text">
+                  {s.title}
+                </h4>
+              )}
+              <PointList points={s.points} />
+            </div>
           ))}
-        </ul>
+        </div>
 
         {canExpand && (
           <button
             onClick={() => setExpanded((v) => !v)}
             className="mt-3 font-mono text-[11px] lowercase tracking-tight text-ln-blue/90 transition-colors hover:text-ln-blue"
           >
-            {expanded ? "show less" : `show ${data.points.length - POINTS_PREVIEW} more`}
+            {expanded ? "show less" : `show ${total - POINTS_PREVIEW} more`}
           </button>
         )}
 

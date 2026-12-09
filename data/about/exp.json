@@ -1,4 +1,108 @@
 {
+  "Software Engineer": {
+    "org": "OmniDimension",
+    "duration": "October, 2026 - December, 2026",
+    "summary": "Voice AI platform with 150K+ users, handling 20M+ conversations a month",
+    "sections": [
+      {
+        "title": "Bulk calling and concurrency",
+        "points": [
+          "Helped grow call volume for enterprise customers like Cipla, Mystery Rooms, Vocra and Stallions: each campaign can now scale from 10–20 concurrent calls to up to 150 by borrowing the account's idle lines, without taking lines that inbound calls or other campaigns need.",
+          "Built multi-step retries: a different delay for each retry, retries at a set time of day (\"after 1 day at 10:00\"), and a migration that moved every existing campaign onto the new schedule.",
+          "Retries now go to calls nobody really answered, and customers can tick which outcomes (busy, no answer, voicemail) get called again.",
+          "Due retries and callbacks are now dialled on time instead of waiting behind the whole contact list, and cancelled retries are never dialled.",
+          "Manual retry now calls each contact once instead of once per failed attempt, and shows how many calls it will dial before you confirm.",
+          "Built a Retries view in campaign analytics showing what the first call and each retry achieved.",
+          "Customers can cancel scheduled retries at any time with one click.",
+          "The AI no longer calls back a lead who was promised a call from a person. Added callback tags, filters and counts on campaigns and call logs.",
+          "Stopped one double click from creating two campaigns and calling every contact twice.",
+          "Pause now stops dialling at once, a paused campaign can't restart after a cancel, and a campaign pauses itself when all its numbers are released.",
+          "Simplified campaign creation: pick the agent, then dial from any of your numbers. Campaigns accept any timezone.",
+          "View-only team members can no longer start, pause or edit campaigns.",
+          "The campaign page now loads faster, shows costs in the right currency, and each call log shows which campaign it came from."
+        ]
+      },
+      {
+        "title": "Live call quality (real-time voice pipeline)",
+        "points": [
+          "Voice agents now hang up on voicemail and call screeners instead of talking to a machine, including when the carrier greeting arrives late.",
+          "Marathi callers now get Marathi replies, and a greeting, a name or a small word no longer switches a Hindi/Marathi call's language. Added Telugu speaking-style support.",
+          "Fixed goodbyes: the agent finishes its last line cleanly, and a caller can interrupt the goodbye only a few times before the call ends.",
+          "The agent stays silent through the network's hold message and answers when the caller is back.",
+          "Tool-wait lines are now one short, natural phrase per turn instead of repeated \"checking\" lines.",
+          "Fixed the agent repeating its intro after the caller said \"yes\".",
+          "Call transcripts now record only what the caller actually heard, and the live monitor follows real playback.",
+          "Call transfers now ring every backup number instead of only the first.",
+          "Fixed a crash that locked an account's web calls for an hour. The line now frees up instantly."
+        ]
+      },
+      {
+        "title": "Voices, agents and integrations",
+        "points": [
+          "Added two new Indian TTS voices: Sarvam Bulbul v4 and Vartaloop.",
+          "Built a Pre-call API: agents greet callers with their CRM data already loaded, on inbound and outbound calls.",
+          "Built a Salesforce integration: sign in with Salesforce, a workflow step, and every call synced to the right Salesforce record.",
+          "Agents can add a Google Meet link to calendar bookings.",
+          "Custom API tools can send call details on GET requests.",
+          "Built agent folders, importing variables straight from the agent prompt, and a voicemail setting that stays on after publish.",
+          "One phone number can now have a separate inbound agent and outbound agent, and API calls dial from the agent's own outbound number.",
+          "Built a real-time AI video avatar for the website assistant (Tavus, Anam, Daily) that falls back to voice and can open site pages mid-conversation.",
+          "The website assistant can place live demo calls with safe limits."
+        ]
+      },
+      {
+        "title": "Compliance, billing and accounts",
+        "points": [
+          "Built one Do Not Contact list that blocks calls, SMS, email and WhatsApp to people who opted out, with a skip switch on campaign upload.",
+          "Added an auto-renew switch on phone numbers, and numbers with no calls for 30 days stop auto-renewing.",
+          "Cancelling a plan now shows everything that will keep charging.",
+          "Fixed payments and AutoPay failing for customers whose names have characters like + or &.",
+          "Resellers keep their access when switching plans, and reseller permissions are clearer."
+        ]
+      },
+      {
+        "title": "Security and reliability",
+        "points": [
+          "Locked down internal agent-config routes with a shared secret.",
+          "Stopped the API key from leaking to the browser console.",
+          "Fixed users being logged out by a failed session check, while signed-out users stay out.",
+          "Workflows can only add contacts to their own account's campaigns.",
+          "Fixed AI tool calls failing on GPT-5 models.",
+          "Added Grafana alerts for calls that fail to start or fall back to a backup LLM."
+        ]
+      },
+      {
+        "title": "Dashboard and support",
+        "points": [
+          "Built call transcript translation into another language.",
+          "New calls now show in Recent Calls without a refresh.",
+          "Built a Contact Us bug report that creates a support ticket."
+        ]
+      },
+      {
+        "title": "How I work",
+        "points": [
+          "Owned features end to end: backend, dashboard, real-time call engine, customer docs and the staging-to-production release.",
+          "Debugged enterprise customers' live call issues from logs and recordings, and turned the findings into fixes.",
+          "Shipped 283 merged pull requests in 7 weeks, test-first, and filed 59 bug and feature issues."
+        ]
+      }
+    ],
+    "technologies": [
+      "Python",
+      "Pipecat",
+      "Odoo",
+      "PostgreSQL",
+      "Next.js",
+      "React",
+      "RabbitMQ",
+      "Grafana",
+      "AWS",
+      "SIP"
+    ],
+    "type": "Remote",
+    "links": [{ "name": "OmniDimension", "url": "https://omnidim.io" }]
+  },
   "Full Stack Engineer": {
     "org": "Attack Capital (YC W22)",
     "duration": "September, 2025 - October, 2026",

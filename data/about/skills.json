@@ -13,7 +13,7 @@
     ]
   },
   "Backend": {
-    "skills": ["Node.js", "Express.js", "FastAPI", "Hono"]
+    "skills": ["Node.js", "Express.js", "FastAPI", "Hono", "Odoo"]
   },
   "Voice & Telephony": {
     "skills": [
@@ -23,12 +23,13 @@
       "Plivo",
       "Jambonz",
       "LiveKit",
+      "Pipecat",
       "STT & TTS",
       "IVR & DTMF"
     ]
   },
   "Cloud & DevOps": {
-    "skills": ["Docker", "AWS", "GCP", "Terraform"]
+    "skills": ["Docker", "AWS", "GCP", "Terraform", "Grafana"]
   },
   "Databases & Services": {
     "skills": [
@@ -38,6 +39,7 @@
       "Supabase",
       "Redis",
       "Kafka",
+      "RabbitMQ",
       "PostgreSQL",
       "Prisma ORM"
     ]
