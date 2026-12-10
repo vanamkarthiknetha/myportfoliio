@@ -213,18 +213,20 @@ const Steps = ({ progress, onSelect, desktop }) => (
                 {s.title}
               </span>
               {desktop ? (
-                <AnimatePresence initial={false}>
-                  {active && (
-                    <motion.span
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      className="block max-w-xs overflow-hidden pl-1 text-sm leading-relaxed text-lk-fg3"
-                    >
-                      <span className="block pt-1.5">{s.detail}</span>
-                    </motion.span>
-                  )}
-                </AnimatePresence>
+                // CSS grid-rows open/close, not framer-motion `height: "auto"`:
+                // framer measures "auto" by calling window.scrollTo(), which
+                // cancels any smooth scroll passing through this section (the
+                // navbar's #contact link stopped here).
+                <span
+                  aria-hidden={!active}
+                  className={`grid max-w-xs pl-1 text-sm leading-relaxed text-lk-fg3 transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                    active ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <span className="overflow-hidden">
+                    <span className="block pt-1.5">{s.detail}</span>
+                  </span>
+                </span>
               ) : (
                 <span
                   className={`block pt-1.5 text-xs leading-relaxed transition-colors duration-300 ${
