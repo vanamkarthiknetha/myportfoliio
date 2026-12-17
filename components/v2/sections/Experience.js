@@ -9,9 +9,9 @@ import { CGPA } from "@/components/v2/lib/constants";
 import { trackEvent } from "@/components/v2/lib/analytics";
 
 // LiveKit's "Built for every kind of agent" tabs, used for the career story:
-// one tab per role, a progress bar that auto-advances until you interact,
-// and a panel with the summary on the left and the work on the right.
-const AUTO_MS = 9000;
+// one tab per role (you pick it; nothing switches on its own) and a panel
+// with the summary on the left and the work on the right. Work sections
+// start closed.
 
 // Tint metrics (300–500ms, 1M+, 99.9%+, 3×, 10,000+ …) without touching the
 // data. Bare numbers ("382 Communications", "OAuth2") are left alone.
@@ -57,7 +57,7 @@ const PointList = ({ points }) => (
 
 // Headed sections become an accordion; a flat list shows 4 points + "more".
 const Work = ({ role }) => {
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(-1);
   const [all, setAll] = useState(false);
   const headers = useRef([]);
   const headed = role.sections.length > 1 || role.sections[0].title;
@@ -225,11 +225,7 @@ const EducationPanel = () => {
 
 const Experience = () => {
   const [active, setActive] = useState(0);
-  const [auto, setAuto] = useState(true);
-  const [paused, setPaused] = useState(false);
-  const [inView, setInView] = useState(false);
   const [edges, setEdges] = useState({ left: false, right: false });
-  const ref = useRef(null);
   const tabsRef = useRef(null);
 
   // The tab row scrolls sideways on narrow screens with no scrollbar. Shade
@@ -249,20 +245,6 @@ const Experience = () => {
   }, []);
 
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.3 });
-    if (ref.current) io.observe(ref.current);
-    return () => io.disconnect();
-  }, []);
-
-  const running = auto && !paused && inView;
-
-  useEffect(() => {
-    if (!running) return;
-    const t = setTimeout(() => setActive((a) => (a + 1) % TABS.length), AUTO_MS);
-    return () => clearTimeout(t);
-  }, [running, active]);
-
-  useEffect(() => {
     const el = tabsRef.current;
     const btn = el?.children[active];
     if (!el || !btn) return;
@@ -273,10 +255,7 @@ const Experience = () => {
       el.scrollTo({ left: right - el.clientWidth, behavior: "smooth" });
   }, [active]);
 
-  const choose = (i) => {
-    setAuto(false);
-    setActive(i);
-  };
+  const choose = (i) => setActive(i);
 
   const tab = TABS[active];
   const role = ROLES.find((r) => r.key === tab.key);
@@ -292,9 +271,6 @@ const Experience = () => {
         />
 
         <div
-          ref={ref}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
           className="mt-12 overflow-hidden rounded-lg border border-lk-sep1 bg-lk-bg1"
         >
           <div className="relative">
@@ -323,13 +299,7 @@ const Experience = () => {
                   <span className="mt-0.5 block font-mono text-xxs text-lk-fg4">{t.sub}</span>
                   <span className="absolute inset-x-0 bottom-0 h-[2px] bg-transparent">
                     {on && (
-                      <motion.span
-                        key={`${active}-${running}`}
-                        className="block h-full origin-left bg-lk-accent shadow-[0_0_8px_rgba(31,213,249,0.6)]"
-                        initial={{ scaleX: running ? 0 : 1 }}
-                        animate={{ scaleX: 1 }}
-                        transition={{ duration: running ? AUTO_MS / 1000 : 0, ease: "linear" }}
-                      />
+                      <span className="block h-full bg-lk-accent shadow-[0_0_8px_rgba(31,213,249,0.6)]" />
                     )}
                   </span>
                 </button>
