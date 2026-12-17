@@ -135,30 +135,32 @@ const GitHubCard = () => {
             <span className="text-lk-fg1">{GITHUB_USER}</span>
             <Icon name="external" className="text-xs text-lk-sep2" />
           </a>
-          <p className="px-2 pb-1.5 font-mono text-xxs text-lk-fg3">
-            {total ? `${total.toLocaleString()} contributions this year` : "Open-source profile"}
-          </p>
+          {total ? (
+            <p className="px-2 pb-1.5 font-mono text-xxs text-lk-fg3">
+              {`${total.toLocaleString()} contributions this year`}
+            </p>
+          ) : null}
         </div>
       </div>
     </div>
   );
 };
 
+// Wordmark in the style of LiveKit's: one word, tight tracking, "Karthik"
+// white and "Vanam" cyan, with a square dot on the "i" (a dotless ı with a
+// drawn square).
 const Logo = () => (
-  <span className="flex items-center gap-2.5">
-    {/* 3×3 dot mark, a nod to the agent visualizer */}
-    <span aria-hidden className="grid grid-cols-3 gap-[3px]">
-      {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-        <span
-          key={i}
-          className={`h-[4px] w-[4px] ${
-            [1, 3, 4, 5, 7].includes(i) ? "bg-lk-accent" : "bg-lk-fg0"
-          }`}
-        />
-      ))}
-    </span>
-    <span className="font-display text-[17px] font-normal tracking-tight text-lk-fg0">
-      karthik<span className="text-lk-fg3">vanam</span>
+  <span
+    aria-label="Karthik Vanam"
+    className="font-display text-[19px] font-semibold leading-none tracking-[-0.03em] text-lk-fg0"
+  >
+    <span aria-hidden>
+      Karth
+      <span className="relative inline-block">
+        ı
+        <span className="absolute left-1/2 top-[0.02em] h-[0.17em] w-[0.17em] -translate-x-1/2 bg-current" />
+      </span>
+      k<span className="text-lk-accent">Vanam</span>
     </span>
   </span>
 );
