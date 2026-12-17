@@ -16,8 +16,6 @@ const Footer = () => {
       links: [
         { label: "Experience", href: s("experience") },
         { label: "Projects", href: s("projects") },
-        { label: "How a call works", href: s("how-it-works") },
-        { label: "The stack", href: s("stack") },
         { label: "Skills", href: s("skills") },
       ],
     },

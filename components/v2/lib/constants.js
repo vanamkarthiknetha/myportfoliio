@@ -30,11 +30,8 @@ export const SOCIAL_LINKS = {
 export const NAV_LINKS = [
   { id: "home", label: "Home" },
   { id: "experience", label: "Experience" },
-  { id: "stack", label: "Stack" },
-  { id: "how-it-works", label: "How it works" },
   { id: "projects", label: "Projects" },
   { id: "skills", label: "Skills" },
-  { id: "writing", label: "Writing" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -44,8 +41,7 @@ export const NAV_MENUS = [
     label: "Work",
     items: [
       { href: "#experience", title: "Experience", desc: "Five roles, from YC startup to voice AI platform", icon: "briefcase" },
-      { href: "#projects", title: "Projects", desc: "Products I've shipped, live and open source", icon: "cube" },
-      { href: "#how-it-works", title: "How a call works", desc: "The voice pipeline I build, step by step", icon: "wave" },
+      { href: "#projects", title: "Projects", desc: "Company products I helped build, and a side project", icon: "cube" },
       { href: "#skills", title: "The stack", desc: "Everything I build with: languages, frameworks, tools", icon: "layers" },
     ],
   },
@@ -70,62 +66,10 @@ export const NAV_MENUS = [
 ];
 
 export const HERO = {
-  words: ["Building", "voice", "AI", "that", "picks", "up", "the", "phone."],
-  highlight: ["voice", "AI"],
-  sub: "Software engineer shipping real-time voice agents end to end: SIP and telephony, STT → LLM → TTS pipelines, and the dashboards around them.",
+  words: ["Building", "software", "that", "holds", "up", "at", "scale."],
+  highlight: ["scale."],
+  sub: "I'm a software engineer with 2+ years at startups, building real-time systems that have handled 40M+ conversation minutes. I own features end to end, from the backend and dashboard to the call engine and the production release.",
 };
-
-// Cycled through the bordered logo strip under the hero.
-export const COMPANIES = ["YC W22", "OmniDimension", "OpenMic", "Docable", "HealOS"];
-
-// "The complete stack": each item lights up one cluster of the diagram.
-export const STACK_ITEMS = [
-  { id: "telephony", label: "Telephony and SIP trunks across Twilio, Plivo, Jambonz and 382 Communications" },
-  { id: "realtime", label: "Realtime STT → LLM → TTS pipelines on Pipecat and LiveKit" },
-  { id: "campaigns", label: "Bulk calling campaigns with retries and up to 150 concurrent calls" },
-  { id: "product", label: "Dashboards, APIs and integrations in Next.js, FastAPI and Odoo" },
-  { id: "observe", label: "Observability with Grafana alerts, transcripts and call logs" },
-];
-
-// "How a call works": the four steps of the scroll-driven section.
-export const HOW_STEPS = [
-  { title: "A caller dials in from a phone, browser or app", detail: "PSTN calls land on a SIP trunk; web and app calls join over WebRTC." },
-  { title: "Their speech streams to the agent in real time", detail: "Audio is framed, denoised and streamed, with voice activity detection on every frame." },
-  { title: "The agent transcribes, reasons and calls your tools", detail: "STT turns speech into text, the LLM decides, and tools hit the CRM, calendar or API." },
-  { title: "It answers back in under 500 ms", detail: "TTS streams the reply as it is generated, and the caller can interrupt at any time." },
-];
-
-// "Built for scale" numbers. `to` drives the count-up; `fmt` renders it.
-export const SCALE_STATS = [
-  { to: 40, suffix: "M+", label: "Conversation minutes" },
-  { to: 500, prefix: "<", suffix: "ms", label: "Response latency" },
-  { to: 150, label: "Concurrent calls per campaign" },
-  { to: 283, label: "PRs merged in 7 weeks" },
-  { to: 99.9, suffix: "%+", decimals: 1, label: "Platform availability" },
-];
-
-// Shipped capabilities, shown with LiveKit's compliance meters.
-export const SCALE_BADGES = ["Voicemail detection", "Warm transfers", "Do-not-contact"];
-
-// Providers and integrations, shown in the grid beside the globe.
-export const INTEGRATIONS = [
-  "Twilio",
-  "Plivo",
-  "Jambonz",
-  "382 Comms",
-  "LiveKit",
-  "Pipecat",
-  "Sarvam",
-  "Salesforce",
-  "Google Meet",
-  "Tavus",
-  "Anam",
-  "Daily",
-  "GitHub",
-  "Grafana",
-  "RabbitMQ",
-  "OpenAI",
-];
 
 const EXPERIENCE_START = "2024-11-01";
 const yearsOfExperience = () => {

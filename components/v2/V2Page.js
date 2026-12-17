@@ -1,27 +1,17 @@
 import Head from "next/head";
 import SiteLayout from "@/components/v2/layout/SiteLayout";
 import Hero from "@/components/v2/sections/Hero";
-import LogoStrip from "@/components/v2/sections/LogoStrip";
 import Experience from "@/components/v2/sections/Experience";
 import Projects from "@/components/v2/sections/Projects";
-import CodeShowcase from "@/components/v2/sections/CodeShowcase";
-import Stack from "@/components/v2/sections/Stack";
-import HowItWorks from "@/components/v2/sections/HowItWorks";
-import Scale from "@/components/v2/sections/Scale";
 import Skills from "@/components/v2/sections/Skills";
-import Shipped from "@/components/v2/sections/Shipped";
-import Writing from "@/components/v2/sections/Writing";
-import GitHubActivity from "@/components/v2/sections/GitHubActivity";
 import Contact from "@/components/v2/sections/Contact";
 import { SITE_URL } from "@/components/v2/lib/constants";
 
-// Homepage. Section order follows livekit.com: hero with a live agent, logo
-// strip, use-case tabs, code, full stack, how it works, scale, social proof,
-// closing CTA. Portfolio sections (projects, skills, writing) sit in between.
+// Homepage: hero, experience tabs, projects, skills, contact.
 const V2Page = ({ posts = [] }) => {
   const title = "Karthik Vanam: Software Engineer";
   const description =
-    "Software engineer shipping real-time voice AI end to end: SIP and telephony, STT → LLM → TTS pipelines and the dashboards around them. Talk to my agent.";
+    "Karthik Vanam, a software engineer with 2+ years at startups, building real-time systems that have handled 40M+ conversation minutes, end to end from backend to production release.";
   return (
     <>
       <Head>
@@ -38,17 +28,9 @@ const V2Page = ({ posts = [] }) => {
       </Head>
       <SiteLayout posts={posts}>
         <Hero />
-        <LogoStrip />
         <Experience />
         <Projects />
-        <CodeShowcase />
-        <Stack />
-        <HowItWorks />
-        <Scale />
         <Skills />
-        <Shipped />
-        <Writing posts={posts} />
-        <GitHubActivity />
         <Contact />
       </SiteLayout>
     </>

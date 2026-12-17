@@ -54,11 +54,10 @@ primary button, or the highlighted words.
 | Section file | LiveKit component it mirrors |
 | --- | --- |
 | `Hero` | "Talk to LiveKit Agent" dot-matrix card + headline. Two columns: copy left, a fixed-height agent console right (transcript scrolls inside it, so a call never shifts the page). Keep it fixed-height. |
-| `LogoStrip` | "Powering billions of calls in production for:" rotating logo row |
+
 | `Experience` | "Built for every kind of agent" use-case tabs |
 | `CodeShowcase` | "Quickly build voice agents": code tabs + "Try it out" links |
 | `Stack` | "The complete stack for Voice AI" checklist + interactive diagram |
-| `HowItWorks` | "How it works": 300vh scroll track, sticky card, stepper + diagram |
 | `Scale` | "Enterprise grade infrastructure": meters, stats, globe, regions |
 | `Shipped` | Testimonial marquee (cards are real shipped work, not quotes) |
 | `Contact` | "Ready to build?" closing CTA |

@@ -5,7 +5,7 @@ const { chromium } = require("playwright-core");
 const fs = require("fs");
 
 const [base = "http://localhost:4173", out = "shots", ...extra] = process.argv.slice(2);
-const SECTIONS = ["experience", "projects", "code", "stack", "scale", "skills", "shipped", "writing", "activity", "contact", ...extra];
+const SECTIONS = ["experience", "projects", "skills", "contact", ...extra];
 const CHROME = process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe";
 
 const scrollTo = (page, id) =>
@@ -54,7 +54,7 @@ const scrollTo = (page, id) =>
   await m.goto(`${base}/`, { waitUntil: "networkidle" });
   await m.waitForTimeout(1800);
   await m.screenshot({ path: `${out}/m00-hero.png` });
-  for (const id of ["experience", "how-it-works", "scale", "contact"]) {
+  for (const id of ["experience", "projects", "skills", "contact"]) {
     await scrollTo(m, id);
     await m.waitForTimeout(2200);
     await m.screenshot({ path: `${out}/m-${id}.png` });

@@ -11,8 +11,6 @@ Read `docs/DESIGN_SYSTEM.md` first. It holds the tokens, type scale, component p
 
 1. Find the nearest existing example and copy its structure:
    - a homepage section → `components/v2/sections/Projects.js` (simple) or `Experience.js` (tabs)
-   - a panel with a header bar → `GitHubActivity.js`
-   - an interactive diagram → `Stack.js`, `HowItWorks.js`
    - a docs-style page → `pages/blog/[slug].js`
 2. Put copy in `components/v2/lib/constants.js` (short strings) or `data/*.json` (records), not inline, when it's content Karthik may want to edit.
 
