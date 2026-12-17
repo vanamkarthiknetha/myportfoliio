@@ -335,7 +335,7 @@ const OrbShowcase = () => {
       onPointerMove={onMove}
       onPointerLeave={onLeave}
       onClick={onTap}
-      className="relative flex h-[26rem] cursor-pointer flex-col items-center justify-center sm:h-[30rem]"
+      className="relative flex h-[17rem] cursor-pointer flex-col items-center justify-center sm:h-[30rem]"
     >
       {/* A square area behind the box: dots fade out toward its edges (two
           linear masks intersected give a soft square), with a dim glow. */}
@@ -357,44 +357,47 @@ const OrbShowcase = () => {
           transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
         />
       </div>
-      <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.5, ease: [0.23, 1, 0.32, 1] }}
-        className="relative"
-      >
-        {/* soft cyan halo outside the box, breathing */}
-        <motion.span
-          aria-hidden
-          className="pointer-events-none absolute -inset-6 rounded-2xl bg-lk-accent/10 blur-2xl"
-          animate={{ opacity: [0.4, 0.75, 0.4] }}
-          transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <div
-          className="relative block touch-manipulation rounded-lg bg-lk-bg1 p-7 shadow-[0_0_30px_-10px_rgba(31,213,249,0.25)] transition-transform duration-200 active:scale-[0.98] sm:p-8"
+      {/* Smaller on phones, where it sits above the headline. */}
+      <div className="scale-[0.72] sm:scale-100">
+        <motion.div
+          initial={{ scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.8, delay: 0.5, ease: [0.23, 1, 0.32, 1] }}
+          className="relative"
         >
-        <span aria-hidden className="absolute -inset-[3px] -z-10 overflow-hidden rounded-[10px] bg-lk-sep2">
-          {CORNERS.map((pos, k) => (
-            <motion.span
-              key={k}
-              className="absolute h-[70px] w-[70px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lk-accent opacity-60 blur-[18px]"
-              initial={pos}
-              animate={{
-                left: [0, 1, 2, 3, 4].map((m) => CORNERS[(k + m) % 4].left),
-                top: [0, 1, 2, 3, 4].map((m) => CORNERS[(k + m) % 4].top),
-              }}
-              transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
-            />
-          ))}
-          <span className="absolute inset-[2px] rounded-[8px] bg-lk-bg1" />
-        </span>
-        {/* Padding on the box, not margin on the grid: a vertical margin would
-            collapse through the box and leave the dots touching top and bottom. */}
-        <div ref={grid}>
-          <AgentVisualizer state={state} levelRef={fakeLevel} pointerRef={pointer} size={6} gap={14} />
-        </div>
-        </div>
-      </motion.div>
+          {/* soft cyan halo outside the box, breathing */}
+          <motion.span
+            aria-hidden
+            className="pointer-events-none absolute -inset-6 rounded-2xl bg-lk-accent/10 blur-2xl"
+            animate={{ opacity: [0.4, 0.75, 0.4] }}
+            transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <div
+            className="relative block touch-manipulation rounded-lg bg-lk-bg1 p-7 shadow-[0_0_30px_-10px_rgba(31,213,249,0.25)] transition-transform duration-200 active:scale-[0.98] sm:p-8"
+          >
+          <span aria-hidden className="absolute -inset-[3px] -z-10 overflow-hidden rounded-[10px] bg-lk-sep2">
+            {CORNERS.map((pos, k) => (
+              <motion.span
+                key={k}
+                className="absolute h-[70px] w-[70px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lk-accent opacity-60 blur-[18px]"
+                initial={pos}
+                animate={{
+                  left: [0, 1, 2, 3, 4].map((m) => CORNERS[(k + m) % 4].left),
+                  top: [0, 1, 2, 3, 4].map((m) => CORNERS[(k + m) % 4].top),
+                }}
+                transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+              />
+            ))}
+            <span className="absolute inset-[2px] rounded-[8px] bg-lk-bg1" />
+          </span>
+          {/* Padding on the box, not margin on the grid: a vertical margin would
+              collapse through the box and leave the dots touching top and bottom. */}
+          <div ref={grid}>
+            <AgentVisualizer state={state} levelRef={fakeLevel} pointerRef={pointer} size={6} gap={14} />
+          </div>
+          </div>
+        </motion.div>
+      </div>
       <AnimatePresence>
         {hover && (
           <motion.span
@@ -485,7 +488,7 @@ const Hero = () => {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.3, ease: [0.23, 1, 0.32, 1] }}
-          className="min-w-0 scroll-mt-20"
+          className="order-first min-w-0 scroll-mt-20 lg:order-none"
         >
           {AGENT_ENABLED ? <AgentConsole agent={agent} /> : <OrbShowcase />}
         </motion.div>
