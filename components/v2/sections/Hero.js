@@ -246,6 +246,96 @@ const AgentConsole = ({ agent }) => {
   );
 };
 
+
+// The call console is switched off for now: the hero shows only the orb,
+// cycling through the agent's states on its own. Set this to true to bring
+// back "Talk to my agent" and the full console.
+const AGENT_ENABLED = false;
+
+const SHOWCASE_STATES = ["speaking", "listening", "thinking", "speaking", "idle"];
+const SHOWCASE_MS = 3200;
+
+// A fake voice level for the "speaking" pattern: AgentVisualizer reads
+// levelRef.current every frame, so a getter gives it a moving value.
+const fakeLevel = {
+  get current() {
+    const t = performance.now() / 1000;
+    return 0.45 + 0.3 * Math.sin(t * 7) + 0.2 * Math.sin(t * 13.3);
+  },
+};
+
+const OrbShowcase = () => {
+  const [i, setI] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setI((n) => (n + 1) % SHOWCASE_STATES.length), SHOWCASE_MS);
+    return () => clearInterval(t);
+  }, []);
+
+  const state = SHOWCASE_STATES[i];
+
+  return (
+    // No panel: the dots sit straight on the page and fade out from the box.
+    <div className="relative flex h-[26rem] flex-col items-center justify-center sm:h-[30rem]">
+      {/* A square area behind the box: dots fade out toward its edges (two
+          linear masks intersected give a soft square), with a dim glow. */}
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-full -translate-x-1/2 -translate-y-1/2">
+        <div
+          className="dot-grid absolute inset-0"
+          style={{
+            maskImage:
+              "linear-gradient(to right, transparent, black 30%, black 70%, transparent), linear-gradient(to bottom, transparent, black 30%, black 70%, transparent)",
+            WebkitMaskImage:
+              "linear-gradient(to right, transparent, black 30%, black 70%, transparent), linear-gradient(to bottom, transparent, black 30%, black 70%, transparent)",
+            maskComposite: "intersect",
+            WebkitMaskComposite: "source-in",
+          }}
+        />
+        <motion.div
+          className="absolute inset-[22%] rounded-3xl bg-lk-accent/[0.07] blur-3xl"
+          animate={{ opacity: [0.6, 1, 0.6] }}
+          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+        />
+      </div>
+      <motion.div
+        initial={{ scale: 0.9, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.8, delay: 0.5, ease: [0.23, 1, 0.32, 1] }}
+        className="relative"
+      >
+        {/* soft cyan halo outside the box, breathing */}
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute -inset-6 rounded-2xl bg-lk-accent/10 blur-2xl"
+          animate={{ opacity: [0.4, 0.75, 0.4] }}
+          transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <div className="relative rounded-lg bg-lk-bg1 p-7 shadow-[0_0_30px_-10px_rgba(31,213,249,0.25)] sm:p-8">
+        <span aria-hidden className="absolute -inset-[3px] -z-10 overflow-hidden rounded-[10px] bg-lk-sep2">
+          {CORNERS.map((pos, k) => (
+            <motion.span
+              key={k}
+              className="absolute h-[70px] w-[70px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lk-accent opacity-60 blur-[18px]"
+              initial={pos}
+              animate={{
+                left: [0, 1, 2, 3, 4].map((m) => CORNERS[(k + m) % 4].left),
+                top: [0, 1, 2, 3, 4].map((m) => CORNERS[(k + m) % 4].top),
+              }}
+              transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+            />
+          ))}
+          <span className="absolute inset-[2px] rounded-[8px] bg-lk-bg1" />
+        </span>
+        {/* Padding on the box, not margin on the grid: a vertical margin would
+            collapse through the box and leave the dots touching top and bottom. */}
+        <AgentVisualizer state={state} levelRef={fakeLevel} size={6} gap={14} />
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
 const Hero = () => {
   const agent = useVoiceAgent();
   const consoleRef = useRef(null);
@@ -300,7 +390,7 @@ const Hero = () => {
             className="mt-8 flex flex-wrap items-center gap-3"
           >
             {/* Both states render the same-size button, so nothing moves. */}
-            {agent.active ? (
+            {!AGENT_ENABLED || agent.active ? (
               <a href="#experience" className="btn-primary btn-lg group w-48">
                 <RollText>Explore my work</RollText>
                 <HiOutlineArrowRight className="btn-arrow" />
@@ -312,10 +402,10 @@ const Hero = () => {
               </button>
             )}
             <a
-              href={agent.active ? "#contact" : "#experience"}
+              href={!AGENT_ENABLED || agent.active ? "#contact" : "#experience"}
               className="group inline-flex h-11 items-center gap-1.5 rounded-md px-4 text-[15px] font-semibold text-lk-fg1 transition-colors hover:bg-lk-bg2 hover:text-lk-fg0"
             >
-              {agent.active ? "Get in touch" : "Explore my work"}
+              {!AGENT_ENABLED || agent.active ? "Get in touch" : "Explore my work"}
               <HiOutlineArrowRight className="transition-transform group-hover:translate-x-0.5" />
             </a>
           </motion.div>
@@ -328,7 +418,7 @@ const Hero = () => {
           transition={{ duration: 0.7, delay: 0.3, ease: [0.23, 1, 0.32, 1] }}
           className="min-w-0 scroll-mt-20"
         >
-          <AgentConsole agent={agent} />
+          {AGENT_ENABLED ? <AgentConsole agent={agent} /> : <OrbShowcase />}
         </motion.div>
       </div>
     </section>
