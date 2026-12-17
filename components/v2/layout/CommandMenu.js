@@ -138,7 +138,7 @@ const CommandMenu = ({ posts = [] }) => {
                 onKeyDown={onKeyDown}
                 placeholder="Search sections, posts and links…"
                 aria-label="Search"
-                className="h-12 w-full bg-transparent text-sm text-lk-fg0 outline-none placeholder:text-lk-fg4"
+                className="h-12 w-full bg-transparent text-sm text-lk-fg0 outline-none placeholder:text-lk-fg4 focus-visible:outline-none"
               />
               <kbd className="rounded border border-lk-sep1 bg-lk-bg2 px-1.5 py-0.5 font-mono text-xxs text-lk-fg3">
                 ESC

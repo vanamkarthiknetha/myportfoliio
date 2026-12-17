@@ -59,6 +59,7 @@ const PointList = ({ points }) => (
 const Work = ({ role }) => {
   const [open, setOpen] = useState(0);
   const [all, setAll] = useState(false);
+  const headers = useRef([]);
   const headed = role.sections.length > 1 || role.sections[0].title;
 
   if (!headed) {
@@ -81,15 +82,35 @@ const Work = ({ role }) => {
     );
   }
 
+  // Opening a section below a tall open one collapses the one above, which
+  // pulls the tapped header up and off screen. Hold the tapped header where it
+  // was while the collapse animates.
+  const toggle = (i) => {
+    const next = open === i ? -1 : i;
+    const el = headers.current[i];
+    const pinned = next === i && open !== -1 && open < i && el;
+    const start = pinned ? el.getBoundingClientRect().top : 0;
+    setOpen(next);
+    if (!pinned) return;
+    const until = performance.now() + 400;
+    const hold = () => {
+      const d = el.getBoundingClientRect().top - start;
+      if (d) window.scrollTo({ top: window.scrollY + d, behavior: "instant" });
+      if (performance.now() < until) requestAnimationFrame(hold);
+    };
+    requestAnimationFrame(hold);
+  };
+
   return (
-    <div className="divide-y divide-lk-sep1 rounded-lg border border-lk-sep1">
+    <div className="divide-y divide-lk-sep1 rounded-lg border border-lk-sep1 [overflow-anchor:none]">
       {role.sections.map((s, i) => {
         const isOpen = open === i;
         return (
           <div key={s.title}>
             <button
+              ref={(n) => (headers.current[i] = n)}
               type="button"
-              onClick={() => setOpen(isOpen ? -1 : i)}
+              onClick={() => toggle(i)}
               aria-expanded={isOpen}
               className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition-colors hover:bg-lk-bg2"
             >
@@ -207,7 +228,25 @@ const Experience = () => {
   const [auto, setAuto] = useState(true);
   const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(false);
+  const [edges, setEdges] = useState({ left: false, right: false });
   const ref = useRef(null);
+  const tabsRef = useRef(null);
+
+  // The tab row scrolls sideways on narrow screens with no scrollbar. Shade
+  // whichever edge has hidden tabs, and keep the active tab in view.
+  const updateEdges = () => {
+    const el = tabsRef.current;
+    if (!el) return;
+    const left = el.scrollLeft > 1;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+    setEdges((e) => (e.left === left && e.right === right ? e : { left, right }));
+  };
+
+  useEffect(() => {
+    updateEdges();
+    window.addEventListener("resize", updateEdges);
+    return () => window.removeEventListener("resize", updateEdges);
+  }, []);
 
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.3 });
@@ -222,6 +261,17 @@ const Experience = () => {
     const t = setTimeout(() => setActive((a) => (a + 1) % TABS.length), AUTO_MS);
     return () => clearTimeout(t);
   }, [running, active]);
+
+  useEffect(() => {
+    const el = tabsRef.current;
+    const btn = el?.children[active];
+    if (!el || !btn) return;
+    const left = btn.offsetLeft;
+    const right = left + btn.offsetWidth;
+    if (left < el.scrollLeft) el.scrollTo({ left, behavior: "smooth" });
+    else if (right > el.scrollLeft + el.clientWidth)
+      el.scrollTo({ left: right - el.clientWidth, behavior: "smooth" });
+  }, [active]);
 
   const choose = (i) => {
     setAuto(false);
@@ -247,7 +297,14 @@ const Experience = () => {
           onMouseLeave={() => setPaused(false)}
           className="mt-12 overflow-hidden rounded-lg border border-lk-sep1 bg-lk-bg1"
         >
-          <div role="tablist" aria-label="Roles" className="hide-scrollbar flex overflow-x-auto border-b border-lk-sep1">
+          <div className="relative">
+          <div
+            ref={tabsRef}
+            onScroll={updateEdges}
+            role="tablist"
+            aria-label="Roles"
+            className="hide-scrollbar flex overflow-x-auto border-b border-lk-sep1"
+          >
             {TABS.map((t, i) => {
               const on = i === active;
               return (
@@ -278,6 +335,19 @@ const Experience = () => {
                 </button>
               );
             })}
+          </div>
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute bottom-px left-0 top-0 w-10 bg-gradient-to-r from-black to-transparent transition-opacity duration-200 ${
+              edges.left ? "opacity-100" : "opacity-0"
+            }`}
+          />
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute bottom-px right-0 top-0 w-16 bg-gradient-to-l from-black via-black/70 to-transparent transition-opacity duration-200 ${
+              edges.right ? "opacity-100" : "opacity-0"
+            }`}
+          />
           </div>
 
           <AnimatePresence mode="wait">
