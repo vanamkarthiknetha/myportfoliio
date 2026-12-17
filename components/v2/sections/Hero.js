@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
+import { FaLinkedinIn } from "react-icons/fa6";
 import {
   HiMicrophone,
   HiOutlineArrowRight,
@@ -14,7 +15,8 @@ import WordHeading from "@/components/v2/ui/WordHeading";
 import RollText from "@/components/v2/ui/RollText";
 import useVoiceAgent from "@/components/v2/lib/useVoiceAgent";
 import { SUGGESTIONS } from "@/components/v2/lib/agentKnowledge";
-import { HERO } from "@/components/v2/lib/constants";
+import { HERO, SOCIAL_LINKS } from "@/components/v2/lib/constants";
+import { trackEvent } from "@/components/v2/lib/analytics";
 
 // Two-column hero: copy on the left, the agent console on the right. The
 // console has a fixed height and scrolls its transcript internally, so
@@ -266,6 +268,53 @@ const fakeLevel = {
 
 const OrbShowcase = () => {
   const [i, setI] = useState(0);
+  const pointer = useRef({ inside: false, x: 0, y: 0, burstAt: 0, bx: 0, by: 0 });
+  const grid = useRef(null);
+
+  // Pointer position in grid units (0..10 across the 11×11 dots).
+  const toGrid = (e) => {
+    const r = grid.current?.getBoundingClientRect();
+    if (!r) return null;
+    return {
+      x: ((e.clientX - r.left) / r.width) * 11 - 0.5,
+      y: ((e.clientY - r.top) / r.height) * 11 - 0.5,
+    };
+  };
+  // A "Connect on LinkedIn" pill follows the mouse over this area; the
+  // whole area is the link. Touch has no hover, so a tap just opens it.
+  const [hover, setHover] = useState(false);
+  const area = useRef(null);
+  const px = useMotionValue(0);
+  const py = useMotionValue(0);
+  const sx = useSpring(px, { stiffness: 500, damping: 40, mass: 0.4 });
+  const sy = useSpring(py, { stiffness: 500, damping: 40, mass: 0.4 });
+
+  const onMove = (e) => {
+    const mouse = e.pointerType === "mouse";
+    const g = toGrid(e);
+    if (g) {
+      const over = g.x > -1 && g.x < 11 && g.y > -1 && g.y < 11;
+      Object.assign(pointer.current, g, { inside: mouse && over });
+    }
+    const r = area.current?.getBoundingClientRect();
+    if (!r || !mouse) return;
+    px.set(e.clientX - r.left + 14);
+    py.set(e.clientY - r.top + 14);
+    if (!hover) {
+      sx.jump(px.get());
+      sy.jump(py.get());
+      setHover(true);
+    }
+  };
+  const onLeave = () => {
+    pointer.current.inside = false;
+    setHover(false);
+  };
+  const onTap = (e) => {
+    const g = e.clientX || e.clientY ? toGrid(e) : { x: 5, y: 5 };
+    if (g) Object.assign(pointer.current, { burstAt: performance.now(), bx: g.x, by: g.y });
+    trackEvent("hero_linkedin_click");
+  };
 
   useEffect(() => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
@@ -277,7 +326,17 @@ const OrbShowcase = () => {
 
   return (
     // No panel: the dots sit straight on the page and fade out from the box.
-    <div className="relative flex h-[26rem] flex-col items-center justify-center sm:h-[30rem]">
+    <a
+      ref={area}
+      href={SOCIAL_LINKS.linkedin}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Connect with me on LinkedIn"
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      onClick={onTap}
+      className="relative flex h-[26rem] cursor-pointer flex-col items-center justify-center sm:h-[30rem]"
+    >
       {/* A square area behind the box: dots fade out toward its edges (two
           linear masks intersected give a soft square), with a dim glow. */}
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-full -translate-x-1/2 -translate-y-1/2">
@@ -311,7 +370,9 @@ const OrbShowcase = () => {
           animate={{ opacity: [0.4, 0.75, 0.4] }}
           transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
         />
-        <div className="relative rounded-lg bg-lk-bg1 p-7 shadow-[0_0_30px_-10px_rgba(31,213,249,0.25)] sm:p-8">
+        <div
+          className="relative block touch-manipulation rounded-lg bg-lk-bg1 p-7 shadow-[0_0_30px_-10px_rgba(31,213,249,0.25)] transition-transform duration-200 active:scale-[0.98] sm:p-8"
+        >
         <span aria-hidden className="absolute -inset-[3px] -z-10 overflow-hidden rounded-[10px] bg-lk-sep2">
           {CORNERS.map((pos, k) => (
             <motion.span
@@ -329,10 +390,28 @@ const OrbShowcase = () => {
         </span>
         {/* Padding on the box, not margin on the grid: a vertical margin would
             collapse through the box and leave the dots touching top and bottom. */}
-        <AgentVisualizer state={state} levelRef={fakeLevel} size={6} gap={14} />
+        <div ref={grid}>
+          <AgentVisualizer state={state} levelRef={fakeLevel} pointerRef={pointer} size={6} gap={14} />
+        </div>
         </div>
       </motion.div>
-    </div>
+      <AnimatePresence>
+        {hover && (
+          <motion.span
+            aria-hidden
+            style={{ x: sx, y: sy }}
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.85 }}
+            transition={{ duration: 0.15 }}
+            className="pointer-events-none absolute left-0 top-0 z-10 flex items-center gap-1.5 whitespace-nowrap rounded-full bg-lk-accent px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-black"
+          >
+            <FaLinkedinIn className="text-[0.95em]" />
+            Connect on LinkedIn
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </a>
   );
 };
 
@@ -355,15 +434,6 @@ const Hero = () => {
       <div aria-hidden className="hero-grid pointer-events-none absolute inset-x-0 top-0 h-[54rem]" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <div className="flex flex-col items-start">
-          <motion.span
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="eyebrow"
-          >
-            Karthik Vanam · Software engineer
-          </motion.span>
-
           <WordHeading
             as="h1"
             size="split"
@@ -371,7 +441,6 @@ const Hero = () => {
             delay={0.15}
             words={HERO.words}
             highlight={HERO.highlight}
-            className="mt-5"
           />
 
           <motion.p

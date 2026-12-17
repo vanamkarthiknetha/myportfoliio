@@ -31,7 +31,18 @@ const PATTERNS = {
     dot.d <= 0.9 + level * 5.2 && (dot.d < 1.5 || seed[dot.x * N + dot.y] < 0.82),
 };
 
-const AgentVisualizer = ({ state = "idle", levelRef, size = 3, gap = 9, className = "" }) => {
+// Optional `pointerRef.current`: { x, y, inside, burstAt, bx, by } in grid
+// units. While the pointer is inside, the dots under it light up instead of
+// the state pattern; `burstAt` (a performance.now() time) sends a ring out
+// from (bx, by).
+const pointerLit = (dot, p) => p?.inside && Math.hypot(dot.x - p.x, dot.y - p.y) < 1.7;
+const burstLit = (dot, p, now) => {
+  if (!p?.burstAt) return false;
+  const r = ((now - p.burstAt) / 1000) * 14;
+  return r < 16 && Math.abs(Math.hypot(dot.x - p.bx, dot.y - p.by) - r) < 0.7;
+};
+
+const AgentVisualizer = ({ state = "idle", levelRef, pointerRef, size = 3, gap = 9, className = "" }) => {
   const refs = useRef([]);
   const root = useRef(null);
   const stateRef = useRef(state);
@@ -53,7 +64,8 @@ const AgentVisualizer = ({ state = "idle", levelRef, size = 3, gap = 9, classNam
       raf = requestAnimationFrame(frame);
       if (!visible) return;
       const s = stateRef.current;
-      const fps = s === "speaking" ? 18 : 12;
+      const p = pointerRef?.current;
+      const fps = s === "speaking" || p?.inside || p?.burstAt ? 18 : 12;
       if (now - last < 1000 / fps) return;
       last = now;
       const t = reduce ? 0 : (now - start) / 1000;
@@ -63,7 +75,8 @@ const AgentVisualizer = ({ state = "idle", levelRef, size = 3, gap = 9, classNam
       for (let i = 0; i < DOTS.length; i++) {
         const el = refs.current[i];
         if (!el) continue;
-        const on = fn(DOTS[i], t, level, seed);
+        const on =
+          (p?.inside ? pointerLit(DOTS[i], p) : fn(DOTS[i], t, level, seed)) || burstLit(DOTS[i], p, now);
         if (el.dataset.on !== String(on)) el.dataset.on = String(on);
       }
     };
@@ -72,7 +85,7 @@ const AgentVisualizer = ({ state = "idle", levelRef, size = 3, gap = 9, classNam
       cancelAnimationFrame(raf);
       io.disconnect();
     };
-  }, [levelRef]);
+  }, [levelRef, pointerRef]);
 
   return (
     <div
