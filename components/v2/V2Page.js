@@ -19,7 +19,7 @@ import { SITE_URL } from "@/components/v2/lib/constants";
 // strip, use-case tabs, code, full stack, how it works, scale, social proof,
 // closing CTA. Portfolio sections (projects, skills, writing) sit in between.
 const V2Page = ({ posts = [] }) => {
-  const title = "Karthik Vanam: voice AI engineer";
+  const title = "Karthik Vanam: Software Engineer";
   const description =
     "Software engineer shipping real-time voice AI end to end: SIP and telephony, STT → LLM → TTS pipelines and the dashboards around them. Talk to my agent.";
   return (

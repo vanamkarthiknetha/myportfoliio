@@ -46,7 +46,7 @@ export const NAV_MENUS = [
       { href: "#experience", title: "Experience", desc: "Five roles, from YC startup to voice AI platform", icon: "briefcase" },
       { href: "#projects", title: "Projects", desc: "Products I've shipped, live and open source", icon: "cube" },
       { href: "#how-it-works", title: "How a call works", desc: "The voice pipeline I build, step by step", icon: "wave" },
-      { href: "#stack", title: "The stack", desc: "Telephony, realtime AI, dashboards, observability", icon: "layers" },
+      { href: "#skills", title: "The stack", desc: "Everything I build with: languages, frameworks, tools", icon: "layers" },
     ],
   },
   {
